@@ -1,0 +1,46 @@
+# WeatherHQ — Project Memory
+
+Regional-news weather app for the RDU market. Aggregates forecast **high/low temperatures**
+from 5 models, pulled **daily at 2:00 PM ET**, into a scannable grid + Google Sheet for the
+chief meteorologist. Full spec: `docs/PLAN.md`.
+
+## Locked decisions
+- **Data source:** Open-Meteo API (NOT weathermodels.com — no API, blocks automation, ToS).
+  Commercial API key required (TV station = commercial use).
+- **Location:** single point, **KRDU** (Raleigh-Durham Intl, 35.8776, -78.7875).
+- **Forecast range:** days **1–10**.
+- **Output:** web dashboard **+** auto-updated Google Sheet (dated tab per day).
+- **Stack:** Next.js (App Router, TS) on Vercel; Vercel Postgres; Vercel Cron.
+
+## The 5 models → Open-Meteo mapping
+| Model | Type | Endpoint | `models=` |
+|---|---|---|---|
+| ECMWF | deterministic | Forecast API | `ecmwf_ifs025` |
+| ECMWF EPS | ensemble (51) | Ensemble API | `ecmwf_ifs025` |
+| GFS | deterministic | Forecast API | `gfs_seamless` |
+| GEFS | ensemble (31) | Ensemble API | `gfs_seamless` |
+| NWS NCEP Blend (NBM) | blend | Forecast API | `ncep_nbm_conus` |
+
+Deterministic/NBM: `daily=temperature_2m_max,temperature_2m_min`. Ensembles: fetch hourly
+`temperature_2m` per member → per-member daily max/min → report ensemble **mean** + **spread**.
+Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
+
+## Grid layout
+Model Board = 5 models (rows) × 10 forecast days (columns), each cell High/Low °F, plus a
+**Consensus** row (mean) and a **Spread** row (max−min of highs, heat-mapped).
+
+## Key gotchas
+- **DST cron:** Vercel Cron is UTC. 2pm ET = 18:00 UTC (EDT) / 19:00 UTC (EST). Schedule BOTH
+  18:00 & 19:00 UTC; guard handler to run only when local ET hour == 14.
+- Every pull is stored append-only (enables trend arrows, verification, audit).
+- ACIS (`data.rcc-acis.org`) is the free source for KRDU observed highs/lows, records & normals
+  (powers verification scorecard + records context).
+
+## Roadmap
+- **P1 (MVP):** Open-Meteo client, KRDU, days 1–10, DB schema, 2pm cron, Model Board grid
+  (Consensus/Spread), Google Sheet mirror, manual refresh.
+- **P2:** trend arrows, records/normals + alerts + 2pm digest, CSV/PNG export.
+- **P3:** verification scorecard (bias/MAE), ensemble probabilities/spaghetti, precip/wind.
+
+## Branch
+Develop on `claude/weather-models-aggregator-plan-egsu04`.
