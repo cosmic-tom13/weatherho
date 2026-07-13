@@ -21,7 +21,13 @@ export interface ForecastStore {
   listRunDates(): Promise<string[]>;
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+// On Vercel the project filesystem is read-only; only /tmp is writable (and
+// ephemeral per instance). Locally we use ./.data. Override with WEATHERHQ_DATA_DIR.
+// NOTE: /tmp is per-instance and non-durable — production should swap in the
+// Postgres store (db/schema.sql) via the same ForecastStore interface.
+const DATA_DIR =
+  process.env.WEATHERHQ_DATA_DIR ??
+  (process.env.VERCEL ? "/tmp/weatherhq-data" : path.join(process.cwd(), ".data"));
 const RUNS_DIR = path.join(DATA_DIR, "runs");
 
 class FileStore implements ForecastStore {
@@ -30,9 +36,14 @@ class FileStore implements ForecastStore {
   }
 
   async saveBoard(board: ModelBoard, runDate = etRunDate()): Promise<void> {
-    await this.ensure();
-    const file = path.join(RUNS_DIR, `${runDate}.json`);
-    await fs.writeFile(file, JSON.stringify(board, null, 2), "utf8");
+    // Best-effort: a read-only FS must not fail the request that built the board.
+    try {
+      await this.ensure();
+      const file = path.join(RUNS_DIR, `${runDate}.json`);
+      await fs.writeFile(file, JSON.stringify(board, null, 2), "utf8");
+    } catch (err) {
+      console.warn("saveBoard skipped (non-writable store):", err);
+    }
   }
 
   async listRunDates(): Promise<string[]> {
