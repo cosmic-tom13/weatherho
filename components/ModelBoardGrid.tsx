@@ -22,9 +22,9 @@ function dayFor(
 function Cell({ hi, lo, bg }: { hi: string; lo: string; bg: string }) {
   return (
     <td className="daycell" style={{ background: bg }}>
-      <span className="hi">{hi}</span>
-      <span className="sep">/</span>
       <span className="lo">{lo}</span>
+      <span className="sep">/</span>
+      <span className="hi">{hi}</span>
     </td>
   );
 }
@@ -148,9 +148,9 @@ export default function ModelBoardGrid() {
                       className="daycell"
                       style={{ background: tempBg(d?.highF ?? null) }}
                     >
-                      <span className="hi">{fmtTemp(d?.highF)}</span>
-                      <span className="sep">/</span>
                       <span className="lo">{fmtTemp(d?.lowF)}</span>
+                      <span className="sep">/</span>
+                      <span className="hi">{fmtTemp(d?.highF)}</span>
                       {hasSpread && (
                         <span className="spreadval">±{d!.highSpreadF}° hi</span>
                       )}
@@ -188,6 +188,9 @@ export default function ModelBoardGrid() {
       </div>
 
       <div className="legend">
+        <span>
+          <strong>Each cell: low / high °F</strong>
+        </span>
         <span>
           <span className="sw" style={{ background: tempBg(30) }} />
           cooler
