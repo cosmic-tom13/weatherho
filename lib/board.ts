@@ -4,6 +4,7 @@ import type {
   GeoPoint,
   ModelBoard,
   ModelForecast,
+  ModelId,
   SpreadDay,
 } from "./types";
 import type { RawDaily } from "./openMeteo";
@@ -52,17 +53,24 @@ function valuesForDate(
 /**
  * Assemble the Model Board: align model rows on a shared set of dates and
  * derive the Consensus (mean) and Spread (range) rows.
+ *
+ * `consensusIds`, when provided, restricts which rows feed Consensus/Spread
+ * (all displayed rows still appear in the grid). Omit to include every row.
  */
 export function assembleBoard(
   location: GeoPoint,
   rows: ModelForecast[],
   generatedAt: string,
+  consensusIds?: Set<ModelId>,
 ): ModelBoard {
   const dates = collectDates(rows);
+  const consensusRows = consensusIds
+    ? rows.filter((r) => consensusIds.has(r.modelId))
+    : rows;
 
   const consensus: ConsensusDay[] = dates.map((date) => {
-    const highs = valuesForDate(rows, date, (d) => d.highF);
-    const lows = valuesForDate(rows, date, (d) => d.lowF);
+    const highs = valuesForDate(consensusRows, date, (d) => d.highF);
+    const lows = valuesForDate(consensusRows, date, (d) => d.lowF);
     return {
       date,
       highF: round1(mean(highs)),
@@ -73,8 +81,8 @@ export function assembleBoard(
   });
 
   const spread: SpreadDay[] = dates.map((date) => {
-    const highs = valuesForDate(rows, date, (d) => d.highF);
-    const lows = valuesForDate(rows, date, (d) => d.lowF);
+    const highs = valuesForDate(consensusRows, date, (d) => d.highF);
+    const lows = valuesForDate(consensusRows, date, (d) => d.lowF);
     return {
       date,
       highRangeF: round1(range(highs)),

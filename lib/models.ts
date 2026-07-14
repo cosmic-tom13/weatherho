@@ -10,6 +10,7 @@ export const MODELS: ModelConfig[] = [
     id: "ecmwf",
     label: "ECMWF",
     kind: "deterministic",
+    source: "open-meteo",
     endpoint: "forecast",
     omModel: "ecmwf_ifs025",
   },
@@ -17,6 +18,7 @@ export const MODELS: ModelConfig[] = [
     id: "ecmwf_eps",
     label: "ECMWF EPS",
     kind: "ensemble",
+    source: "open-meteo",
     endpoint: "ensemble",
     omModel: "ecmwf_ifs025",
     members: 51,
@@ -25,6 +27,7 @@ export const MODELS: ModelConfig[] = [
     id: "gfs",
     label: "GFS",
     kind: "deterministic",
+    source: "open-meteo",
     endpoint: "forecast",
     omModel: "gfs_seamless",
   },
@@ -32,6 +35,7 @@ export const MODELS: ModelConfig[] = [
     id: "gefs",
     label: "GEFS",
     kind: "ensemble",
+    source: "open-meteo",
     endpoint: "ensemble",
     omModel: "gfs_seamless",
     members: 31,
@@ -40,8 +44,19 @@ export const MODELS: ModelConfig[] = [
     id: "nbm",
     label: "NWS NCEP Blend (NBM)",
     kind: "blend",
+    source: "open-meteo",
     endpoint: "forecast",
     omModel: "ncep_nbm_conus",
+  },
+  {
+    id: "nws",
+    label: "NWS Forecast (api.weather.gov)",
+    kind: "official",
+    source: "nws",
+    // Official NWS point forecast — days 1–7 only. Reference row only: it is
+    // largely NBM-derived (correlates with the NBM row), so we keep it OUT of
+    // the Consensus/Spread math to avoid double-weighting the blend.
+    excludeFromConsensus: true,
   },
 ];
 

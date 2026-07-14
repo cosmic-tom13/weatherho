@@ -101,6 +101,43 @@ function makeEnsemble(members: number, modelBias: number, seed: number) {
   };
 }
 
+// ---- NWS official forecast (api.weather.gov): ~7 days of day/night periods ----
+function makeNws(seed: number) {
+  const r = rng(seed);
+  const periods: Array<{
+    number: number;
+    name: string;
+    startTime: string;
+    isDaytime: boolean;
+    temperature: number;
+    temperatureUnit: string;
+  }> = [];
+  let n = 1;
+  const NWS_DAYS = 7; // NWS publishes ~7 days
+  for (let day = 0; day < NWS_DAYS; day++) {
+    const jitter = (r() - 0.5) * 2;
+    const high = Math.round(baseHigh(day) - 0.4 + jitter);
+    const low = Math.round(baseLow(day) - 0.3 + jitter * 0.6);
+    periods.push({
+      number: n++,
+      name: "Day",
+      startTime: `${dates[day]}T06:00:00-04:00`,
+      isDaytime: true,
+      temperature: high,
+      temperatureUnit: "F",
+    });
+    periods.push({
+      number: n++,
+      name: "Night",
+      startTime: `${dates[day]}T18:00:00-04:00`,
+      isDaytime: false,
+      temperature: low,
+      temperatureUnit: "F",
+    });
+  }
+  return { properties: { periods } };
+}
+
 async function main() {
   await fs.mkdir(FIX_DIR, { recursive: true });
   const files: Array<[string, unknown]> = [
@@ -109,6 +146,7 @@ async function main() {
     ["forecast_ncep_nbm_conus.json", makeForecast(-0.6, 303)],
     ["ensemble_ecmwf_ifs025.json", makeEnsemble(51, 0.2, 404)],
     ["ensemble_gfs_seamless.json", makeEnsemble(31, 1.4, 505)],
+    ["nws_forecast.json", makeNws(606)],
   ];
   for (const [name, data] of files) {
     await fs.writeFile(path.join(FIX_DIR, name), JSON.stringify(data), "utf8");

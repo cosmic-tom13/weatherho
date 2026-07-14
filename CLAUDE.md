@@ -25,6 +25,15 @@ Deterministic/NBM: `daily=temperature_2m_max,temperature_2m_min`. Ensembles: fet
 `temperature_2m` per member → per-member daily max/min → report ensemble **mean** + **spread**.
 Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
 
+### Extra source: NWS official forecast (`lib/nws.ts`)
+- **api.weather.gov** point forecast added as a 6th row (`source: "nws"`). Two-step:
+  `/points/{lat},{lon}` → forecast URL → day/night periods (day=high, night=low).
+  ~7 days only (days 8–10 blank). Requires a `User-Agent` (env `NWS_USER_AGENT`).
+- Shown as a **reference row only**: `excludeFromConsensus: true` keeps it OUT of
+  Consensus/Spread (it's NBM-derived, so it would double-weight the blend).
+- Sources are now fetched with **per-source tolerance**: one failed feed yields an empty
+  row with an `error` note instead of failing the whole board (`buildBoard`).
+
 ## Grid layout
 Model Board = 5 models (rows) × 10 forecast days (columns), each cell High/Low °F, plus a
 **Consensus** row (mean) and a **Spread** row (max−min of highs, heat-mapped).

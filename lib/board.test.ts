@@ -49,6 +49,25 @@ describe("assembleBoard", () => {
     });
   });
 
+  it("excludes non-consensus rows from mean/spread but keeps them as rows", () => {
+    const rows: ModelForecast[] = [
+      { modelId: "ecmwf", retrievedAt: "x", days: [{ date: "2026-01-01", highF: 80, lowF: 60 }] },
+      { modelId: "gfs", retrievedAt: "x", days: [{ date: "2026-01-01", highF: 90, lowF: 64 }] },
+      // reference row with an outlier that must NOT move consensus/spread
+      { modelId: "nws", retrievedAt: "x", days: [{ date: "2026-01-01", highF: 120, lowF: 40 }] },
+    ];
+    const board = assembleBoard(LOC, rows, "x", new Set(["ecmwf", "gfs"]));
+    expect(board.rows).toHaveLength(3); // nws still displayed
+    expect(board.consensus[0]).toEqual({
+      date: "2026-01-01",
+      highF: 85, // mean of 80,90 — not 96.7
+      lowF: 62,
+      highCount: 2,
+      lowCount: 2,
+    });
+    expect(board.spread[0].highRangeF).toBe(10); // 90-80, not 120-80
+  });
+
   it("handles missing days without counting nulls", () => {
     const rows: ModelForecast[] = [
       {

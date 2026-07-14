@@ -100,7 +100,9 @@ export default function ModelBoardGrid() {
 
       <div className="meta">
         <span className="pill">Last run: {generated} ET</span>
-        <span className="pill">5 models · {board.dates.length} days</span>
+        <span className="pill">
+          {board.rows.length} sources · {board.dates.length} days
+        </span>
         <span className="pill warn">Dev data · free tier (non-commercial)</span>
       </div>
 
@@ -131,6 +133,7 @@ export default function ModelBoardGrid() {
                     {m.kind === "ensemble"
                       ? `ensemble · ${m.members} members (mean)`
                       : m.kind}
+                    {m.excludeFromConsensus ? " · reference (not in consensus)" : ""}
                   </span>
                 </th>
                 {board.dates.map((date) => {

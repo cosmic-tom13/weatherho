@@ -1,9 +1,17 @@
 // Core domain types for WeatherHQ.
 // Temperatures are always in °F (we request temperature_unit=fahrenheit).
 
-export type ModelId = "ecmwf" | "ecmwf_eps" | "gfs" | "gefs" | "nbm";
+export type ModelId =
+  | "ecmwf"
+  | "ecmwf_eps"
+  | "gfs"
+  | "gefs"
+  | "nbm"
+  | "nws";
 
-export type ModelKind = "deterministic" | "ensemble" | "blend";
+export type ModelKind = "deterministic" | "ensemble" | "blend" | "official";
+
+export type DataSource = "open-meteo" | "nws";
 
 export type OpenMeteoEndpoint = "forecast" | "ensemble";
 
@@ -13,12 +21,16 @@ export interface ModelConfig {
   /** Human label shown in the grid. */
   label: string;
   kind: ModelKind;
-  /** Which Open-Meteo API this model comes from. */
-  endpoint: OpenMeteoEndpoint;
-  /** Open-Meteo `models=` value. */
-  omModel: string;
+  /** Which upstream API this source comes from. */
+  source: DataSource;
+  /** Open-Meteo API to use (open-meteo sources only). */
+  endpoint?: OpenMeteoEndpoint;
+  /** Open-Meteo `models=` value (open-meteo sources only). */
+  omModel?: string;
   /** Approximate member count for ensembles (display only). */
   members?: number;
+  /** When true, this row is shown but excluded from Consensus/Spread math. */
+  excludeFromConsensus?: boolean;
 }
 
 /** A single forecast day's high/low for one model. */
@@ -41,6 +53,8 @@ export interface ModelForecast {
   /** ISO timestamp we captured this data (proxy for run availability). */
   retrievedAt: string;
   days: DailyTemp[];
+  /** Set when this source failed to fetch; days will be empty. */
+  error?: string;
 }
 
 export interface GeoPoint {

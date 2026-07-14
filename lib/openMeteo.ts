@@ -71,10 +71,10 @@ export async function fetchForecastDaily(
   model: ModelConfig,
   loc: GeoPoint,
 ): Promise<RawDaily> {
+  const om = model.omModel;
+  if (!om) throw new Error(`Model ${model.id} has no Open-Meteo model id`);
   if (USE_FIXTURE) {
-    const raw = await readFixture<{ daily: RawDaily }>(
-      `forecast_${model.omModel}.json`,
-    );
+    const raw = await readFixture<{ daily: RawDaily }>(`forecast_${om}.json`);
     return raw.daily;
   }
   const params = withKey(
@@ -85,7 +85,7 @@ export async function fetchForecastDaily(
       temperature_unit: "fahrenheit",
       timezone: TIMEZONE,
       forecast_days: String(FORECAST_DAYS),
-      models: model.omModel,
+      models: om,
     }),
   );
   const body = await getJson(`${FORECAST_BASE}/v1/forecast?${params}`);
@@ -101,9 +101,11 @@ export async function fetchEnsembleHourly(
   model: ModelConfig,
   loc: GeoPoint,
 ): Promise<RawEnsembleHourly> {
+  const om = model.omModel;
+  if (!om) throw new Error(`Model ${model.id} has no Open-Meteo model id`);
   const body = USE_FIXTURE
     ? await readFixture<{ hourly: Record<string, unknown> }>(
-        `ensemble_${model.omModel}.json`,
+        `ensemble_${om}.json`,
       )
     : await getJson(
         `${ENSEMBLE_BASE}/v1/ensemble?${withKey(
@@ -114,7 +116,7 @@ export async function fetchEnsembleHourly(
             temperature_unit: "fahrenheit",
             timezone: TIMEZONE,
             forecast_days: String(FORECAST_DAYS),
-            models: model.omModel,
+            models: om,
           }),
         )}`,
       );
