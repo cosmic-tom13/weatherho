@@ -34,6 +34,16 @@ Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
 - Sources are now fetched with **per-source tolerance**: one failed feed yields an empty
   row with an `error` note instead of failing the whole board (`buildBoard`).
 
+### Google Sheet auto-append (`lib/sheets.ts`)
+- The 2pm pull POSTs the board to a Google **Apps Script web app** bound to one
+  evergreen sheet ("WeatherHQ — KRDU Model Board (daily)"); the script writes a
+  new **dated tab** per run. Setup steps + script: `docs/APPS_SCRIPT.md`.
+- Env: `SHEETS_WEBHOOK_URL`, `SHEETS_WEBHOOK_SECRET`. Mirror is **no-op + never
+  throws** when unset, so the pull is unaffected until configured.
+- Chosen over a service account to avoid key management and keep the sheet
+  user-owned. `boardToRows()` mirrors the dashboard (low/high, 2-line day
+  headers, Consensus/Spread); run line pinned to "2:00 PM ET".
+
 ## Grid layout
 Model Board = 5 models (rows) × 10 forecast days (columns), each cell High/Low °F, plus a
 **Consensus** row (mean) and a **Spread** row (max−min of highs, heat-mapped).

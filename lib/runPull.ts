@@ -3,6 +3,7 @@ import { KRDU } from "./location";
 import { buildBoard } from "./pipeline";
 import { getStore } from "./store";
 import { etRunDate } from "./time";
+import { mirrorBoardToSheet } from "./sheets";
 
 export interface PullResult {
   runDate: string;
@@ -10,12 +11,13 @@ export interface PullResult {
 }
 
 /**
- * The daily pull: fetch all models, assemble the board, persist it.
- * (Phase 2 will also mirror to Google Sheets and evaluate alerts here.)
+ * The daily pull: fetch all models, assemble the board, persist it, and mirror
+ * it to the Google Sheet (best-effort; no-op unless the webhook is configured).
  */
 export async function runPull(): Promise<PullResult> {
   const board = await buildBoard(KRDU);
   const runDate = etRunDate();
   await getStore().saveBoard(board, runDate);
+  await mirrorBoardToSheet(board);
   return { runDate, board };
 }
