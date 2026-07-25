@@ -43,8 +43,20 @@ function doPost(e) {
     if (grid.length) sh.getRange(1, 1, grid.length, width).setValues(grid);
 
     sh.getRange(1, 1).setFontWeight("bold").setFontSize(12); // title
+    sh.getRange(2, 1).setFontColor("#666"); // run line
     sh.getRange(4, 1, 1, width).setFontWeight("bold").setWrap(true); // day headers
-    sh.getRange(1, 1, grid.length, 1).setFontWeight("bold"); // model column
+    // model-name column: bold + left aligned
+    sh.getRange(1, 1, grid.length, 1).setFontWeight("bold").setHorizontalAlignment("left");
+    // center the numbers (headers + data), leave the label column left
+    sh.getRange(4, 2, grid.length - 3, width - 1).setHorizontalAlignment("center");
+    // zebra-stripe the model rows
+    const firstModel = 5, lastModel = grid.length - 2;
+    for (let r = firstModel; r <= lastModel; r++) {
+      sh.getRange(r, 1, 1, width).setBackground((r - firstModel) % 2 ? "#eef2f7" : "#ffffff");
+    }
+    // set the summary rows apart
+    sh.getRange(lastModel + 1, 1, 1, width).setBackground("#e9f3ec").setFontWeight("bold"); // Consensus
+    sh.getRange(lastModel + 2, 1, 1, width).setBackground("#fbecec").setFontWeight("bold"); // Spread
     sh.setFrozenRows(4);
     sh.setFrozenColumns(1);
     sh.autoResizeColumns(1, width);
