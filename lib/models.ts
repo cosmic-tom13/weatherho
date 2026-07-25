@@ -42,7 +42,7 @@ export const MODELS: ModelConfig[] = [
   },
   {
     id: "nbm",
-    label: "NWS NCEP Blend (NBM)",
+    label: "NBM",
     kind: "blend",
     source: "open-meteo",
     endpoint: "forecast",
@@ -50,7 +50,7 @@ export const MODELS: ModelConfig[] = [
   },
   {
     id: "nws",
-    label: "NWS Forecast (api.weather.gov)",
+    label: "NWS",
     kind: "official",
     source: "nws",
     // Official NWS point forecast — days 1–7 only. Reference row only: it is
@@ -64,4 +64,8 @@ export const MODEL_BY_ID: Record<ModelId, ModelConfig> = Object.fromEntries(
   MODELS.map((m) => [m.id, m]),
 ) as Record<ModelId, ModelConfig>;
 
-export const FORECAST_DAYS = 10;
+// We fetch 11 days (today + 10) and drop today in buildBoard, so the board
+// shows Day 1 = tomorrow through Day 10 (+10). By 2 PM ET today's high is
+// effectively locked, so tomorrow-onward is the actionable guidance.
+export const FORECAST_DAYS = 11;
+export const DISPLAY_DAYS = 10;

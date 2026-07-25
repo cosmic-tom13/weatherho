@@ -39,7 +39,7 @@ describe("sheets grid", () => {
     const ecmwf = rows.find((r) => r[0] === "ECMWF")!;
     expect(ecmwf[1]).toBe("70 / 86");
     // nws is the reference row and only has day 1
-    const nws = rows.find((r) => r[0]?.startsWith("NWS Forecast"))!;
+    const nws = rows.find((r) => r[0] === "NWS — reference")!;
     expect(nws[0]).toContain("— reference");
     expect(nws[1]).toBe("67 / 87");
     expect(nws[2]).toBe(""); // no day 2 for NWS

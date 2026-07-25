@@ -8,7 +8,9 @@ chief meteorologist. Full spec: `docs/PLAN.md`.
 - **Data source:** Open-Meteo API (NOT weathermodels.com — no API, blocks automation, ToS).
   Commercial API key required (TV station = commercial use).
 - **Location:** single point, **KRDU** (Raleigh-Durham Intl, 35.8776, -78.7875).
-- **Forecast range:** days **1–10**.
+- **Forecast range:** **10 days starting tomorrow** (Day 1 = tomorrow). We fetch 11
+  days and drop today in `buildBoard` (`dropEarliestDate`) — by 2pm today's high is
+  locked. Display labels: NBM, NWS (short); NWS is days 1–~6 only.
 - **Output:** web dashboard **+** auto-updated Google Sheet (dated tab per day).
 - **Stack:** Next.js (App Router, TS) on Vercel; Vercel Postgres; Vercel Cron.
 

@@ -9,7 +9,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 const START = "2026-07-13";
-const DAYS = 10;
+const DAYS = 11; // fetch today+10; buildBoard drops today → 10 shown days
 const FIX_DIR = path.join(process.cwd(), "fixtures");
 
 // Small seeded PRNG (mulberry32) for reproducible fixtures.

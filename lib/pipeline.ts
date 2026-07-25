@@ -10,7 +10,7 @@ import { KRDU } from "./location";
 import { fetchForecastDaily, fetchEnsembleHourly } from "./openMeteo";
 import { fetchNwsDaily } from "./nws";
 import { reduceEnsemble } from "./ensemble";
-import { assembleBoard, dailyFromRaw } from "./board";
+import { assembleBoard, dailyFromRaw, dropEarliestDate } from "./board";
 
 /** Fetch and normalize a single source into a ModelForecast. */
 export async function fetchModelForecast(
@@ -53,5 +53,7 @@ export async function buildBoard(loc: GeoPoint = KRDU): Promise<ModelBoard> {
   const consensusIds = new Set<ModelId>(
     MODELS.filter((m) => !m.excludeFromConsensus).map((m) => m.id),
   );
-  return assembleBoard(loc, rows, new Date().toISOString(), consensusIds);
+  // Drop today so the board starts at tomorrow (Day 1 = tomorrow, out to +10).
+  const shifted = dropEarliestDate(rows);
+  return assembleBoard(loc, shifted, new Date().toISOString(), consensusIds);
 }

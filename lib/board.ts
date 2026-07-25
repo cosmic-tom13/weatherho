@@ -36,6 +36,19 @@ function collectDates(rows: ModelForecast[]): string[] {
   return [...set].sort();
 }
 
+/**
+ * Drop the earliest forecast date (today) from every row, so the board starts
+ * at tomorrow. The earliest date across all rows is the run day; removing it
+ * shifts the window forward by one (Day 1 = tomorrow). Returns rows unchanged
+ * if there are no dates.
+ */
+export function dropEarliestDate(rows: ModelForecast[]): ModelForecast[] {
+  const dates = collectDates(rows);
+  if (dates.length === 0) return rows;
+  const drop = dates[0];
+  return rows.map((r) => ({ ...r, days: r.days.filter((d) => d.date !== drop) }));
+}
+
 function valuesForDate(
   rows: ModelForecast[],
   date: string,

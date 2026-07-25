@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { assembleBoard, dailyFromRaw } from "./board";
+import { assembleBoard, dailyFromRaw, dropEarliestDate } from "./board";
 import type { ModelForecast, GeoPoint } from "./types";
 
 const LOC: GeoPoint = { id: "krdu", label: "KRDU", latitude: 35.8776, longitude: -78.7875 };
@@ -15,6 +15,31 @@ describe("dailyFromRaw", () => {
       { date: "2026-01-01", highF: 80.4, lowF: 60.1 },
       { date: "2026-01-02", highF: 82.1, lowF: 62 },
     ]);
+  });
+});
+
+describe("dropEarliestDate", () => {
+  it("removes the earliest (today) date from every row", () => {
+    const rows: ModelForecast[] = [
+      { modelId: "ecmwf", retrievedAt: "x", days: [
+        { date: "2026-07-14", highF: 86, lowF: 70 },
+        { date: "2026-07-15", highF: 92, lowF: 68 },
+        { date: "2026-07-16", highF: 95, lowF: 72 },
+      ] },
+      // NWS is shorter and does not include the last day
+      { modelId: "nws", retrievedAt: "x", days: [
+        { date: "2026-07-14", highF: 87, lowF: 67 },
+        { date: "2026-07-15", highF: 95, lowF: 72 },
+      ] },
+    ];
+    const out = dropEarliestDate(rows);
+    expect(out[0].days.map((d) => d.date)).toEqual(["2026-07-15", "2026-07-16"]);
+    expect(out[1].days.map((d) => d.date)).toEqual(["2026-07-15"]);
+  });
+
+  it("is a no-op when there are no dates", () => {
+    const rows: ModelForecast[] = [{ modelId: "ecmwf", retrievedAt: "x", days: [] }];
+    expect(dropEarliestDate(rows)).toEqual(rows);
   });
 });
 
