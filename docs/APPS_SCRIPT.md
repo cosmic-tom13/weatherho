@@ -94,6 +94,40 @@ Open the live dashboard and click **Refresh now** (or hit
 should appear in the sheet with the full board. From then on the 2 PM cron adds
 a fresh dated tab automatically. You can delete the empty default `Sheet1`.
 
+## Updating the script later
+Always update via **Deploy → Manage deployments → ✏️ edit the existing
+deployment → Version: New version → Deploy**. This keeps the **same Web app URL**
+so Vercel keeps working untouched. *"New deployment" mints a brand-new URL* — if
+you use it, the pull keeps hitting the old code until you update
+`SHEETS_WEBHOOK_URL` in Vercel.
+
+## Reformat existing tabs (one-off)
+To re-apply the current formatting (centered numbers, zebra rows, tinted
+Consensus/Spread) to **every** tab — e.g. after changing the styling, or to bring
+older tabs in line — paste this helper below `doPost`, then run it once from the
+editor (function dropdown → `formatAllTabs` → ▶ Run). It changes appearance only,
+never the data, and needs no redeploy.
+
+```javascript
+function formatAllTabs() {
+  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(function (sh) {
+    const rows = sh.getLastRow(), width = sh.getLastColumn();
+    if (rows < 8) return; // skip empty/non-board tabs
+    sh.getRange(1,1).setFontWeight("bold").setFontSize(12);
+    sh.getRange(2,1).setFontColor("#666");
+    sh.getRange(4,1,1,width).setFontWeight("bold").setWrap(true);
+    sh.getRange(1,1,rows,1).setFontWeight("bold").setHorizontalAlignment("left");
+    sh.getRange(4,2,rows-3,width-1).setHorizontalAlignment("center");
+    const firstModel = 5, lastModel = rows - 2;
+    for (let r = firstModel; r <= lastModel; r++)
+      sh.getRange(r,1,1,width).setBackground((r-firstModel)%2 ? "#eef2f7" : "#ffffff");
+    sh.getRange(lastModel+1,1,1,width).setBackground("#e9f3ec").setFontWeight("bold");
+    sh.getRange(lastModel+2,1,1,width).setBackground("#fbecec").setFontWeight("bold");
+    sh.setFrozenRows(4); sh.setFrozenColumns(1); sh.autoResizeColumns(1,width);
+  });
+}
+```
+
 ## How it fits the code
 - `lib/sheets.ts` — `boardToRows()` builds the grid (low/high, two-line day
   headers, Consensus/Spread), `mirrorBoardToSheet()` POSTs it. No-op and never
