@@ -1,10 +1,14 @@
 # WeatherHQ
 
-Daily model **high/low temperature** aggregator for **KRDU** (Raleigh-Durham) — the RDU
-news market. Pulls forecast highs/lows from **5 models** via the Open-Meteo API once a day
-at **2:00 PM ET**, assembles a scannable **Model Board** (models × 10 forecast days) with
-**Consensus** and **Spread** rows, archives every pull, and (Phase 2) mirrors to a Google
-Sheet. Full spec: [`docs/PLAN.md`](docs/PLAN.md). Project memory: [`CLAUDE.md`](CLAUDE.md).
+Daily **high/low temperature** aggregator for **KRDU** (Raleigh-Durham) — the RDU news
+market. Pulls forecast highs/lows from **6 sources** (5 models + the official NWS forecast)
+once a day at **2:00 PM ET**, assembles a scannable **Model Board** (sources × 10 forecast
+days, starting tomorrow) with **Consensus** and **Spread** rows, archives every pull, and
+mirrors it to a **Google Sheet** (a new dated tab per day). A web dashboard renders the same
+board live.
+
+**Docs:** [Architecture & overview](docs/ARCHITECTURE.md) · [full spec](docs/PLAN.md) ·
+[Google Sheet setup](docs/APPS_SCRIPT.md) · [project memory](CLAUDE.md).
 
 ## The 5 models (→ Open-Meteo)
 
