@@ -1,14 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { ModelBoard, ModelId, DailyTemp } from "@/lib/types";
-import { MODELS, MODEL_BY_ID } from "@/lib/models";
-import {
-  fmtTemp,
-  fmtDayHeader,
-  tempBg,
-  spreadBg,
-} from "@/lib/format";
+import type { ModelBoard, ModelId, DailyTemp, ConsensusDay, SpreadDay } from "@/lib/types";
+import { MODELS } from "@/lib/models";
+import { fmtTemp, fmtDayHeader } from "@/lib/format";
 
 function dayFor(
   board: ModelBoard,
@@ -19,18 +14,66 @@ function dayFor(
   return row?.days.find((d) => d.date === date);
 }
 
-function Cell({ hi, lo, bg }: { hi: string; lo: string; bg: string }) {
-  return (
-    <td className="daycell" style={{ background: bg }}>
-      <span className="lo">{lo}</span>
-      <span className="sep">/</span>
-      <span className="hi">{hi}</span>
-    </td>
+/** Cell hue (0-60, blue→red), matching the shareable-artifact palette. */
+function cellHue(f: number | null | undefined): number {
+  if (f === null || f === undefined || Number.isNaN(f)) return 210;
+  return Math.max(6, Math.min(60, Math.round(42 - 2.48 * (f - 83))));
+}
+
+/** Spread-row saturation ratio (0-1), saturates around 12°F. */
+function spreadRatio(rangeF: number | null | undefined): number {
+  if (rangeF === null || rangeF === undefined || Number.isNaN(rangeF)) return 0;
+  return Math.max(0, Math.min(1, rangeF / 12));
+}
+
+function kindLabel(m: (typeof MODELS)[number]): string {
+  const base =
+    m.kind === "ensemble"
+      ? `ensemble · ${m.members}-member mean`
+      : m.kind === "blend"
+        ? "NWS blend"
+        : m.kind;
+  return m.excludeFromConsensus ? `${base} · reference (not in consensus)` : base;
+}
+
+function fullDate(isoDate: string): string {
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function summarize(board: ModelBoard) {
+  const highs = board.consensus.map((c) => c.highF).filter((h): h is number => h !== null);
+  const ranges = board.spread
+    .map((s) => s.highRangeF)
+    .filter((r): r is number => r !== null);
+
+  const warm = board.consensus.reduce<ConsensusDay | null>(
+    (best, c) => (c.highF !== null && (best === null || c.highF > (best.highF ?? -Infinity)) ? c : best),
+    null,
   );
+  const cool = board.consensus.reduce<ConsensusDay | null>(
+    (best, c) => (c.highF !== null && (best === null || c.highF < (best.highF ?? Infinity)) ? c : best),
+    null,
+  );
+  const widest = board.spread.reduce<SpreadDay | null>(
+    (best, s) =>
+      s.highRangeF !== null && (best === null || s.highRangeF > (best.highRangeF ?? -Infinity)) ? s : best,
+    null,
+  );
+
+  return {
+    warm: warm && highs.length ? { value: Math.round(warm.highF!), date: warm.date } : null,
+    cool: cool && highs.length ? { value: Math.round(cool.highF!), date: cool.date } : null,
+    widest: widest && ranges.length ? { value: widest.highRangeF!, date: widest.date } : null,
+  };
 }
 
 export default function ModelBoardGrid() {
   const [board, setBoard] = useState<ModelBoard | null>(null);
+  const [commercial, setCommercial] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -41,6 +84,7 @@ export default function ModelBoardGrid() {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
     setBoard(json.board as ModelBoard);
+    setCommercial(Boolean(json.commercial));
   }, []);
 
   useEffect(() => {
@@ -64,16 +108,33 @@ export default function ModelBoardGrid() {
     }
   }, [load]);
 
-  if (loading) return <div className="loading">Loading model guidance…</div>;
+  const header = (
+    <div className="topline">
+      <div>
+        <div className="eyebrow">WeatherHQ · RDU Market Guidance</div>
+        <h1>Model Board — low / high temperatures</h1>
+      </div>
+      <button className="refresh" onClick={refresh} disabled={refreshing || loading}>
+        {refreshing ? "Refreshing…" : "Refresh now"}
+      </button>
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <div className="page">
+        {header}
+        <div className="loading">Loading model guidance…</div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
-      <div>
-        <div className="error">Failed to load data: {error}</div>
-        <div style={{ marginTop: 12 }}>
-          <button className="refresh" onClick={refresh} disabled={refreshing}>
-            {refreshing ? "Retrying…" : "Retry"}
-          </button>
+      <div className="page">
+        {header}
+        <div className="error" style={{ marginTop: 18 }}>
+          Failed to load data: {error}
         </div>
       </div>
     );
@@ -83,42 +144,90 @@ export default function ModelBoardGrid() {
 
   const generated = new Date(board.generatedAt).toLocaleString("en-US", {
     timeZone: "America/New_York",
-    dateStyle: "medium",
-    timeStyle: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   });
 
+  const consensusModelCount = MODELS.filter((m) => !m.excludeFromConsensus).length;
+  const { warm, cool, widest } = summarize(board);
+
   return (
-    <div>
-      <div className="topbar">
-        <div>
-          <div className="title">Model Board · {board.location.label}</div>
-        </div>
-        <button className="refresh" onClick={refresh} disabled={refreshing}>
-          {refreshing ? "Refreshing…" : "Refresh now"}
-        </button>
-      </div>
+    <div className="page">
+      {header}
+      <p className="sub">
+        Ten-day forecast (<b>Day 1 = tomorrow</b>) lows and highs from {consensusModelCount}{" "}
+        guidance models plus the official NWS forecast (reference) for{" "}
+        <b>{board.location.label}</b>. Each cell reads low / high °F. Cells are shaded by
+        the daily high; the Consensus row is the model mean and Spread flags where the
+        models disagree.
+      </p>
 
       <div className="meta">
-        <span className="pill">Last run: {generated} ET</span>
         <span className="pill">
-          {board.rows.length} sources · {board.dates.length} days
+          <span className="dot" /> Last run <b>{generated} ET</b>
         </span>
-        <span className="pill warn">Dev data · free tier (non-commercial)</span>
+        <span className="pill">
+          {board.rows.length} sources · <b>{board.dates.length} days</b>
+        </span>
+        <span className="pill">
+          Source <b>Open-Meteo</b>
+        </span>
+        <span className="pill warn">
+          Live data · {commercial ? "commercial tier" : "free tier (non-commercial)"}
+        </span>
       </div>
 
-      <div className="panel">
+      {(warm || cool || widest) && (
+        <div className="cards">
+          {warm && (
+            <div className="card">
+              <div className="k">Warmest day (consensus high)</div>
+              <div className="v">
+                {warm.value}
+                <span className="u">°F</span>
+              </div>
+              <div className="d">{fullDate(warm.date)}</div>
+            </div>
+          )}
+          {cool && (
+            <div className="card">
+              <div className="k">Coolest day (consensus high)</div>
+              <div className="v">
+                {cool.value}
+                <span className="u">°F</span>
+              </div>
+              <div className="d">{fullDate(cool.date)}</div>
+            </div>
+          )}
+          {widest && (
+            <div className="card">
+              <div className="k">Largest model disagreement</div>
+              <div className="v">
+                {widest.value}
+                <span className="u">°F range</span>
+              </div>
+              <div className="d">{fullDate(widest.date)} · on the daily high</div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="board-wrap">
         <table className="board">
           <thead>
             <tr>
-              <th className="modelcol">Model</th>
+              <th scope="col">Model</th>
               {board.dates.map((date, i) => {
                 const { weekday, day } = fmtDayHeader(date);
                 return (
-                  <th key={date}>
-                    <div>Day {i + 1}</div>
-                    <div style={{ fontWeight: 400, color: "#6b7280" }}>
+                  <th scope="col" key={date}>
+                    <span className="dnum">Day {i + 1}</span>
+                    <span className="ddate">
                       {weekday} {day}
-                    </div>
+                    </span>
                   </th>
                 );
               })}
@@ -127,14 +236,9 @@ export default function ModelBoardGrid() {
           <tbody>
             {MODELS.map((m) => (
               <tr key={m.id}>
-                <th className="modelcol">
-                  {m.label}
-                  <span className="kind">
-                    {m.kind === "ensemble"
-                      ? `ensemble · ${m.members} members (mean)`
-                      : m.kind}
-                    {m.excludeFromConsensus ? " · reference (not in consensus)" : ""}
-                  </span>
+                <th scope="row" className="rowh">
+                  <span className="mlabel">{m.label}</span>
+                  <span className="mkind">{kindLabel(m)}</span>
                 </th>
                 {board.dates.map((date) => {
                   const d = dayFor(board, m.id, date);
@@ -145,40 +249,42 @@ export default function ModelBoardGrid() {
                   return (
                     <td
                       key={date}
-                      className="daycell"
-                      style={{ background: tempBg(d?.highF ?? null) }}
+                      className="cell"
+                      style={{ ["--h" as string]: cellHue(d?.highF) }}
                     >
                       <span className="lo">{fmtTemp(d?.lowF)}</span>
-                      <span className="sep">/</span>
                       <span className="hi">{fmtTemp(d?.highF)}</span>
-                      {hasSpread && (
-                        <span className="spreadval">±{d!.highSpreadF}° hi</span>
-                      )}
+                      {hasSpread && <span className="pm">±{d!.highSpreadF}°</span>}
                     </td>
                   );
                 })}
               </tr>
             ))}
 
-            <tr className="consensus">
-              <th className="modelcol">
-                Consensus
-                <span className="kind">mean of models</span>
+            <tr className="consensus sumtop">
+              <th scope="row" className="rowh">
+                <span className="mlabel">Consensus</span>
+                <span className="mkind">mean of {consensusModelCount} models</span>
               </th>
               {board.consensus.map((c) => (
-                <Cell
-                  key={c.date}
-                  hi={fmtTemp(c.highF)}
-                  lo={fmtTemp(c.lowF)}
-                  bg={tempBg(c.highF)}
-                />
+                <td key={c.date} className="cell" style={{ ["--h" as string]: cellHue(c.highF) }}>
+                  <span className="lo">{fmtTemp(c.lowF)}</span>
+                  <span className="hi">{fmtTemp(c.highF)}</span>
+                </td>
               ))}
             </tr>
 
             <tr className="spread">
-              <th className="modelcol">Spread (high range)</th>
+              <th scope="row" className="rowh">
+                <span className="mlabel">Spread</span>
+                <span className="mkind">high range (max − min)</span>
+              </th>
               {board.spread.map((s) => (
-                <td key={s.date} style={{ background: spreadBg(s.highRangeF) }}>
+                <td
+                  key={s.date}
+                  className="scell"
+                  style={{ ["--s" as string]: spreadRatio(s.highRangeF) }}
+                >
                   {s.highRangeF === null ? "–" : `${s.highRangeF}°`}
                 </td>
               ))}
@@ -188,22 +294,40 @@ export default function ModelBoardGrid() {
       </div>
 
       <div className="legend">
-        <span>
-          <strong>Each cell: low / high °F</strong>
+        <span className="grp">
+          Temperature
+          <span style={{ display: "inline-flex", flexDirection: "column", gap: 3 }}>
+            <span className="ramp" />
+            <span className="rlabels">
+              <span>cooler</span>
+              <span>warmer</span>
+            </span>
+          </span>
         </span>
-        <span>
-          <span className="sw" style={{ background: tempBg(30) }} />
-          cooler
-        </span>
-        <span>
-          <span className="sw" style={{ background: tempBg(90) }} />
-          warmer
-        </span>
-        <span>
-          <span className="sw" style={{ background: spreadBg(12) }} />
+        <span className="grp">
+          <span
+            className="sw"
+            style={{ background: "color-mix(in srgb, var(--danger) 55%, var(--panel))" }}
+          />{" "}
           high model disagreement
         </span>
-        <span>Ensemble cells show ± member spread of daily highs.</span>
+        <span className="grp">
+          Each cell: low / <b style={{ color: "var(--ink)" }}>high</b> °F · ensembles show
+          ± member spread.
+        </span>
+      </div>
+
+      <div className="foot">
+        <span>
+          <b>Sources:</b> ECMWF · ECMWF EPS · GFS · GEFS · NBM · NWS (official, reference)
+        </span>
+        <span>
+          <b>Point:</b> {board.location.id.toUpperCase()} {board.location.latitude.toFixed(2)}
+          °N, {Math.abs(board.location.longitude).toFixed(2)}°W
+        </span>
+        <span>
+          <b>Cadence:</b> pulled daily at 2:00 PM ET
+        </span>
       </div>
     </div>
   );

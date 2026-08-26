@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStore } from "@/lib/store";
 import { runPull } from "@/lib/runPull";
+import { openMeteoConfig } from "@/lib/openMeteo";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function GET() {
       const result = await runPull();
       board = result.board;
     }
-    return NextResponse.json({ board });
+    return NextResponse.json({ board, commercial: openMeteoConfig.usingApiKey });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : String(err) },

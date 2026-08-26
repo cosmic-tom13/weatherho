@@ -20,26 +20,3 @@ export function fmtDayHeader(isoDate: string): { weekday: string; day: string } 
   const day = d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
   return { weekday, day };
 }
-
-/**
- * Subtle diverging tint for a temperature (blue = cold → red = hot).
- * Returns an hsl() string suitable as a light cell background.
- */
-export function tempBg(f: number | null | undefined): string {
-  if (f === null || f === undefined || Number.isNaN(f)) return "transparent";
-  const t = Math.max(0, Math.min(1, (f - 10) / 90)); // 10°F..100°F
-  const hue = 220 * (1 - t); // 220 (blue) → 0 (red)
-  return `hsl(${hue.toFixed(0)}, 75%, 90%)`;
-}
-
-/**
- * Heat tint for the model-disagreement (spread) row: near-white when models
- * agree, deepening red as the range grows. Saturates around 12°F.
- */
-export function spreadBg(rangeF: number | null | undefined): string {
-  if (rangeF === null || rangeF === undefined || Number.isNaN(rangeF)) {
-    return "transparent";
-  }
-  const t = Math.max(0, Math.min(1, rangeF / 12));
-  return `rgba(220, 45, 45, ${(t * 0.55).toFixed(2)})`;
-}
