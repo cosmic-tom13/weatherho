@@ -29,7 +29,9 @@ Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
 
 ### Extra source: NWS official forecast (`lib/nws.ts`)
 - **api.weather.gov** point forecast added as a 6th row (`source: "nws"`). Two-step:
-  `/points/{lat},{lon}` → forecast URL → day/night periods (day=high, night=low).
+  `/points/{lat},{lon}` → forecast URL → day/night periods (day=high; each
+  overnight low is the FOLLOWING day's morning low — attached to next date so
+  lows align with the models' calendar-day minimums).
   ~7 days only (days 8–10 blank). Requires a `User-Agent` (env `NWS_USER_AGENT`).
 - Shown as a **reference row only**: `excludeFromConsensus: true` keeps it OUT of
   Consensus/Spread (it's NBM-derived, so it would double-weight the blend).

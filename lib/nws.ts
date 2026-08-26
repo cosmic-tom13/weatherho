@@ -40,36 +40,46 @@ async function getJson(url: string): Promise<any> {
 
 /**
  * Collapse NWS day/night periods into per-day high/low.
- * For each local date: high = the daytime period's temp, low = the night
- * period's temp. Pure function — unit tested.
+ *
+ * A daytime period is that date's high. An overnight ("Tonight") period's low
+ * bottoms out around the NEXT dawn, so it is the morning low of the FOLLOWING
+ * calendar day — we attach it there. This keeps each day's low a true morning
+ * low, aligned with the Open-Meteo model rows (whose daily minimum is the
+ * calendar-day min, i.e. that morning). Pure function — unit tested.
  */
 export function reduceNwsPeriods(periods: NwsPeriod[]): DailyTemp[] {
-  const byDate = new Map<string, { high: number | null; low: number | null }>();
-  const order: string[] = [];
+  const highs = new Map<string, number | null>();
+  const lows = new Map<string, number | null>();
 
   for (const p of periods) {
-    const date = p.startTime.slice(0, 10);
-    if (!byDate.has(date)) {
-      byDate.set(date, { high: null, low: null });
-      order.push(date);
-    }
-    const entry = byDate.get(date)!;
+    const startDate = p.startTime.slice(0, 10);
     const t =
       typeof p.temperature === "number" && !Number.isNaN(p.temperature)
         ? p.temperature
         : null;
     if (p.isDaytime) {
-      if (entry.high === null) entry.high = t;
-    } else if (entry.low === null) {
-      entry.low = t;
+      if (!highs.has(startDate)) highs.set(startDate, t);
+    } else {
+      // overnight low → the following morning
+      const morning = addOneDay(startDate);
+      if (!lows.has(morning)) lows.set(morning, t);
     }
   }
 
-  return order.map((date) => ({
+  const dates = [...new Set([...highs.keys(), ...lows.keys()])].sort();
+  return dates.map((date) => ({
     date,
-    highF: byDate.get(date)!.high,
-    lowF: byDate.get(date)!.low,
+    highF: highs.get(date) ?? null,
+    lowF: lows.get(date) ?? null,
   }));
+}
+
+/** Add one calendar day to a YYYY-MM-DD string (UTC-safe). */
+function addOneDay(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + 1);
+  return dt.toISOString().slice(0, 10);
 }
 
 /** Fetch the official NWS point forecast as per-day high/low. */
