@@ -18,7 +18,8 @@ flowchart TB
 
   subgraph fetch["buildBoard(KRDU) — fetch 11 days"]
     direction LR
-    om1["Open-Meteo Forecast API<br/><b>ECMWF · GFS · NBM</b><br/>daily max/min °F"]
+    om1["Open-Meteo Forecast API<br/><b>ECMWF · GFS</b><br/>daily max/min °F"]
+    nbm["NOAA NBM bulletins (S3)<br/><b>NBM</b><br/>official max/min °F"]
     om2["Open-Meteo Ensemble API<br/><b>ECMWF EPS (51) · GEFS (31)</b><br/>hourly/member → mean + spread"]
     nws["api.weather.gov<br/><b>NWS</b> official (points→forecast)<br/>day = high / night = low"]
   end
@@ -40,7 +41,7 @@ flowchart TB
 | ECMWF EPS | ensemble (51) | Open-Meteo Ensemble (`ecmwf_ifs025`) | member mean + spread |
 | GFS | deterministic | Open-Meteo Forecast (`gfs_seamless`) | daily max/min |
 | GEFS | ensemble (31) | Open-Meteo Ensemble (`gfs_seamless`) | member mean + spread |
-| NBM | blend | Open-Meteo Forecast (`ncep_nbm_conus`) | NWS National Blend of Models |
+| NBM | blend | NOAA station bulletins, `TXN` line | NWS National Blend of Models |
 | NWS | official | api.weather.gov | **reference only** (excluded from Consensus); ~Days 1–6 |
 
 Ensembles are fetched as hourly temperature per member → per-member daily max/min → the

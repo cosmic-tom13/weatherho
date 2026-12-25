@@ -173,7 +173,7 @@ export default function ModelBoardGrid() {
           {board.rows.length} sources · <b>{board.dates.length} days</b>
         </span>
         <span className="pill">
-          Source <b>Open-Meteo</b>
+          Sources <b>Open-Meteo · NOAA/NWS</b>
         </span>
         <span className="pill warn">
           Live data · {commercial ? "commercial tier" : "free tier (non-commercial)"}

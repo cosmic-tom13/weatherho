@@ -8,6 +8,7 @@ import type {
 import { MODELS } from "./models";
 import { KRDU } from "./location";
 import { fetchForecastDaily, fetchEnsembleHourly } from "./openMeteo";
+import { fetchNbmDaily } from "./nbm";
 import { fetchNwsDaily } from "./nws";
 import { reduceEnsemble } from "./ensemble";
 import { assembleBoard, dailyFromRaw, dropEarliestDate } from "./board";
@@ -20,6 +21,9 @@ export async function fetchModelForecast(
   const retrievedAt = new Date().toISOString();
   if (model.source === "nws") {
     return { modelId: model.id, retrievedAt, days: await fetchNwsDaily(loc) };
+  }
+  if (model.source === "nbm") {
+    return { modelId: model.id, retrievedAt, days: await fetchNbmDaily() };
   }
   if (model.endpoint === "ensemble") {
     const raw = await fetchEnsembleHourly(model, loc);

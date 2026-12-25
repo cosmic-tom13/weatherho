@@ -138,16 +138,34 @@ function makeNws(seed: number) {
   return { properties: { periods } };
 }
 
+// ---- NBM station bulletin (NOAA text format): max/min on the TXN line ----
+function makeNbm(seed: number): string {
+  const { temperature_2m_max: hi, temperature_2m_min: lo } = makeForecast(-0.6, seed).daily;
+  let fhr = " FHR";
+  let txn = " TXN";
+  // 07Z run: F17 = 00Z (that day's high), F29 = 12Z (next morning's low), ...
+  for (let i = 0; i < DAYS; i++) {
+    fhr += String(17 + 24 * i).padStart(4);
+    txn += String(Math.round(hi[i])).padStart(4);
+    if (i + 1 < DAYS) {
+      fhr += String(29 + 24 * i).padStart(4);
+      txn += String(Math.round(lo[i + 1])).padStart(4);
+    }
+  }
+  const [y, m, d] = START.split("-");
+  return ` KRDU    NBM  NBE GUIDANCE    ${Number(m)}/${d}/${y}  0700 UTC\n${fhr}\n${txn}\n\n`;
+}
+
 async function main() {
   await fs.mkdir(FIX_DIR, { recursive: true });
   const files: Array<[string, unknown]> = [
     ["forecast_ecmwf_ifs025.json", makeForecast(0, 101)],
     ["forecast_gfs_seamless.json", makeForecast(1.6, 202)],
-    ["forecast_ncep_nbm_conus.json", makeForecast(-0.6, 303)],
     ["ensemble_ecmwf_ifs025.json", makeEnsemble(51, 0.2, 404)],
     ["ensemble_gfs_seamless.json", makeEnsemble(31, 1.4, 505)],
     ["nws_forecast.json", makeNws(606)],
   ];
+  await fs.writeFile(path.join(FIX_DIR, "nbm_bulletin.txt"), makeNbm(303), "utf8");
   for (const [name, data] of files) {
     await fs.writeFile(path.join(FIX_DIR, name), JSON.stringify(data), "utf8");
     console.log("wrote", name);

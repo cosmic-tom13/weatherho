@@ -14,18 +14,23 @@ chief meteorologist. Full spec: `docs/PLAN.md`.
 - **Output:** web dashboard **+** auto-updated Google Sheet (dated tab per day).
 - **Stack:** Next.js (App Router, TS) on Vercel; Vercel Postgres; Vercel Cron.
 
-## The 5 models → Open-Meteo mapping
+## The 5 models (Open-Meteo, except NBM)
 | Model | Type | Endpoint | `models=` |
 |---|---|---|---|
 | ECMWF | deterministic | Forecast API | `ecmwf_ifs025` |
 | ECMWF EPS | ensemble (51) | Ensemble API | `ecmwf_ifs025` |
 | GFS | deterministic | Forecast API | `gfs_seamless` |
 | GEFS | ensemble (31) | Ensemble API | `gfs_seamless` |
-| NWS NCEP Blend (NBM) | blend | Forecast API | `ncep_nbm_conus` |
+| NWS NCEP Blend (NBM) | blend | NOAA station bulletins (`lib/nbm.ts`) | n/a |
 
-Deterministic/NBM: `daily=temperature_2m_max,temperature_2m_min`. Ensembles: fetch hourly
+Deterministic: `daily=temperature_2m_max,temperature_2m_min`. Ensembles: fetch hourly
 `temperature_2m` per member → per-member daily max/min → report ensemble **mean** + **spread**.
 Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
+
+### NBM (`lib/nbm.ts`)
+- Read from NOAA's public S3 bulletins (NBE + NBX, `TXN` line, station KRDU), **not** Open-Meteo,
+  whose NBM lows ran 1–3°F warm vs. the official max/min. 12Z = that morning's low; 00Z = prior day's high.
+- Uses the newest complete run; evening runs lack tomorrow's low, filled from the run 6 h earlier.
 
 ### Extra source: NWS official forecast (`lib/nws.ts`)
 - **api.weather.gov** point forecast added as a 6th row (`source: "nws"`). Two-step:

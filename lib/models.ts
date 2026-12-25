@@ -44,9 +44,8 @@ export const MODELS: ModelConfig[] = [
     id: "nbm",
     label: "NBM",
     kind: "blend",
-    source: "open-meteo",
-    endpoint: "forecast",
-    omModel: "ncep_nbm_conus",
+    // NOAA's station bulletins, not Open-Meteo: see lib/nbm.ts.
+    source: "nbm",
   },
   {
     id: "nws",

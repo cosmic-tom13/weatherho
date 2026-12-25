@@ -11,7 +11,7 @@ export type ModelId =
 
 export type ModelKind = "deterministic" | "ensemble" | "blend" | "official";
 
-export type DataSource = "open-meteo" | "nws";
+export type DataSource = "open-meteo" | "nbm" | "nws";
 
 export type OpenMeteoEndpoint = "forecast" | "ensemble";
 

@@ -10,7 +10,7 @@ board live.
 **Docs:** [Architecture & overview](docs/ARCHITECTURE.md) · [full spec](docs/PLAN.md) ·
 [Google Sheet setup](docs/APPS_SCRIPT.md) · [project memory](CLAUDE.md).
 
-## The 5 models (→ Open-Meteo)
+## The 5 models (Open-Meteo, except NBM)
 
 | Model | Type | Endpoint | `models=` |
 |---|---|---|---|
@@ -18,7 +18,7 @@ board live.
 | ECMWF EPS | ensemble (51) | Ensemble | `ecmwf_ifs025` |
 | GFS | deterministic | Forecast | `gfs_seamless` |
 | GEFS | ensemble (31) | Ensemble | `gfs_seamless` |
-| NWS NCEP Blend (NBM) | blend | Forecast | `ncep_nbm_conus` |
+| NWS NCEP Blend (NBM) | blend | NOAA station bulletins (`lib/nbm.ts`) | n/a |
 
 Ensembles are fetched hourly per member, reduced to per-member daily max/min, then reported
 as the ensemble **mean** with member **spread**.
