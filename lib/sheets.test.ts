@@ -39,16 +39,20 @@ describe("sheets grid", () => {
     const ecmwf = rows.find((r) => r[0] === "ECMWF")!;
     expect(ecmwf[1]).toBe("70 / 86");
     // nws is the reference row and only has day 1
-    const nws = rows.find((r) => r[0] === "NWS — reference")!;
-    expect(nws[0]).toContain("— reference");
+    const nws = rows.find((r) => r[0] === "NWS (ref)")!;
     expect(nws[1]).toBe("67 / 87");
     expect(nws[2]).toBe(""); // no day 2 for NWS
-    // a row's data-version note follows its label
-    const noted = boardToRows({
-      ...board,
-      rows: [{ modelId: "gefs", retrievedAt: "x", days: [], note: "downscaled 2.5 km" }],
-    });
-    expect(noted.map((r) => r[0])).toContain("GEFS (downscaled 2.5 km)");
+    // a row's data-version note follows its label, shortened to fit column A
+    for (const [note, label] of [
+      ["downscaled 2.5 km", "GEFS (2.5 km)"],
+      ["raw, not downscaled", "GEFS (raw)"],
+    ]) {
+      const noted = boardToRows({
+        ...board,
+        rows: [{ modelId: "gefs", retrievedAt: "x", days: [], note }],
+      });
+      expect(noted.map((r) => r[0])).toContain(label);
+    }
     // run line pins 2:00 PM
     expect(rows[1][0]).toMatch(/^Run: \w{3} \d{1,2}, \d{4}, 2:00 PM ET$/);
   });

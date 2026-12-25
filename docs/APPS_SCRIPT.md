@@ -66,11 +66,13 @@ function doPost(e) {
   }
 }
 
-// Fixed column widths (pixels). Long model names wrap instead of being cut off.
+// Fixed column widths (pixels) and single-height rows. Column A overflows rather
+// than wrapping, so long model names never make a row taller.
 function setLayout(sh, rows) {
   sh.setColumnWidth(1, 115); // A
   sh.setColumnWidths(2, 10, 55); // B-K
-  sh.getRange(4, 1, rows - 3, 1).setWrap(true);
+  sh.getRange(1, 1, rows, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.OVERFLOW);
+  sh.setRowHeights(5, rows - 4, 21); // model, Consensus and Spread rows
 }
 
 // Open the spreadsheet on the newest dated tab. Google runs this for people

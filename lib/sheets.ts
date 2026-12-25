@@ -32,6 +32,12 @@ function dayHeader(isoDate: string, i: number): string {
   return `Day ${i + 1}\n${label}`;
 }
 
+/** Short forms of a row's note, so labels fit the Sheet's 115 px column A. */
+const SHORT_NOTES: Record<string, string> = {
+  "downscaled 2.5 km": "2.5 km",
+  "raw, not downscaled": "raw",
+};
+
 /** The tab name for a run (ET calendar date, e.g. 2026-07-14). */
 export function tabNameFor(board: ModelBoard): string {
   return etRunDate(new Date(board.generatedAt));
@@ -66,17 +72,17 @@ export function boardToRows(board: ModelBoard): string[][] {
 
   for (const m of MODELS) {
     const note = board.rows.find((r) => r.modelId === m.id)?.note;
-    const name = note ? `${m.label} (${note})` : m.label;
-    const label = m.excludeFromConsensus ? `${name} — reference` : name;
+    const name = note ? `${m.label} (${SHORT_NOTES[note] ?? note})` : m.label;
+    const label = m.excludeFromConsensus ? `${name} (ref)` : name;
     rows.push([label, ...board.dates.map((d) => cell(m.id, d))]);
   }
 
   rows.push([
-    "Consensus (mean, excl. NWS)",
+    "Consensus",
     ...board.consensus.map((c) => `${round(c.lowF)} / ${round(c.highF)}`),
   ]);
   rows.push([
-    "Spread (high range °F)",
+    "Spread (high)",
     ...board.spread.map((s) => (s.highRangeF === null ? "" : String(s.highRangeF))),
   ]);
   return rows;

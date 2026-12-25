@@ -62,7 +62,9 @@ Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
 - Chosen over a service account to avoid key management and keep the sheet
   user-owned. `boardToRows()` mirrors the dashboard (low/high, 2-line day
   headers, Consensus/Spread); run line is only "Run: <date>, 2:00 PM ET".
-- Script sets widths (A 115 px, B–K 55 px) and `onOpen` jumps to the newest tab (editors, desktop only).
+- Column A labels are short to fit 115 px: "GEFS (2.5 km)" / "GEFS (raw)", "NWS (ref)", "Consensus", "Spread (high)".
+  The dashboard keeps the full wording.
+- Script sets widths (A 115 px, B–K 55 px), column A overflow (no wrap) and `onOpen` jumps to the newest tab (editors, desktop only).
   Script edits need a new version of the existing Apps Script deployment, done by the user.
 
 ## Grid layout
