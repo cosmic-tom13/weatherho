@@ -59,11 +59,36 @@ function doPost(e) {
     sh.getRange(lastModel + 2, 1, 1, width).setBackground("#fbecec").setFontWeight("bold"); // Spread
     sh.setFrozenRows(4);
     sh.setFrozenColumns(1);
-    sh.autoResizeColumns(1, width);
+    setLayout(sh, grid.length);
     return json({ ok: true, tab: name, rows: grid.length });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }
+}
+
+// Fixed column widths (pixels). Long model names wrap instead of being cut off.
+function setLayout(sh, rows) {
+  sh.setColumnWidth(1, 115); // A
+  sh.setColumnWidths(2, 10, 55); // B-K
+  sh.getRange(4, 1, rows - 3, 1).setWrap(true);
+}
+
+// Open the spreadsheet on the newest dated tab. Google runs this for people
+// with edit access, in a desktop browser.
+function onOpen() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const newest = ss.getSheets()
+    .filter((sh) => /^\d{4}-\d{2}-\d{2}$/.test(sh.getName()))
+    .sort((a, b) => (a.getName() < b.getName() ? 1 : -1))[0];
+  if (newest) ss.setActiveSheet(newest);
+}
+
+// Run once from the editor to give every existing tab the same widths.
+function resizeAllTabs() {
+  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach((sh) => {
+    const rows = sh.getLastRow();
+    if (rows >= 8) setLayout(sh, rows); // skip empty/non-board tabs
+  });
 }
 
 function json(obj) {
@@ -124,7 +149,7 @@ function formatAllTabs() {
       sh.getRange(r,1,1,width).setBackground((r-firstModel)%2 ? "#eef2f7" : "#ffffff");
     sh.getRange(lastModel+1,1,1,width).setBackground("#e9f3ec").setFontWeight("bold");
     sh.getRange(lastModel+2,1,1,width).setBackground("#fbecec").setFontWeight("bold");
-    sh.setFrozenRows(4); sh.setFrozenColumns(1); sh.autoResizeColumns(1,width);
+    sh.setFrozenRows(4); sh.setFrozenColumns(1); setLayout(sh, rows);
   });
 }
 ```

@@ -61,7 +61,9 @@ Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
   throws** when unset, so the pull is unaffected until configured.
 - Chosen over a service account to avoid key management and keep the sheet
   user-owned. `boardToRows()` mirrors the dashboard (low/high, 2-line day
-  headers, Consensus/Spread); run line pinned to "2:00 PM ET".
+  headers, Consensus/Spread); run line is only "Run: <date>, 2:00 PM ET".
+- Script sets widths (A 115 px, B–K 55 px) and `onOpen` jumps to the newest tab (editors, desktop only).
+  Script edits need a new version of the existing Apps Script deployment, done by the user.
 
 ## Grid layout
 Model Board = 5 models (rows) × 10 forecast days (columns), each cell High/Low °F, plus a

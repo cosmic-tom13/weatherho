@@ -50,6 +50,6 @@ describe("sheets grid", () => {
     });
     expect(noted.map((r) => r[0])).toContain("GEFS (downscaled 2.5 km)");
     // run line pins 2:00 PM
-    expect(rows[1][0]).toContain("2:00 PM ET");
+    expect(rows[1][0]).toMatch(/^Run: \w{3} \d{1,2}, \d{4}, 2:00 PM ET$/);
   });
 });
