@@ -29,7 +29,7 @@ flowchart TB
   shift --> assemble["assembleBoard<br/>Consensus (mean, excl. NWS) + Spread (range)"]
 
   assemble --> store[("append-only store<br/>/tmp on Vercel · Postgres-ready")]
-  assemble --> sheet["mirrorBoardToSheet →<br/>Apps Script webhook →<br/>Google Sheet (new dated tab)"]
+  assemble -- "scheduled 2 PM pull only" --> sheet["mirrorBoardToSheet →<br/>Apps Script webhook →<br/>Google Sheet (new dated tab)"]
   assemble --> data["/api/data"]
   data --> ui["Dashboard grid<br/>Next.js · weatherho.vercel.app"]
 ```

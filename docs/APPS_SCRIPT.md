@@ -89,10 +89,11 @@ Vercel → project **weatherho** → **Settings → Environment Variables** (Pro
 Save, then **redeploy** (Deployments → ⋯ → Redeploy) so the new env vars load.
 
 ### 4. Test it
-Open the live dashboard and click **Refresh now** (or hit
-`/api/cron/pull?force=1`). A tab named for today's date (e.g. `2026-07-22`)
-should appear in the sheet with the full board. From then on the 2 PM cron adds
-a fresh dated tab automatically. You can delete the empty default `Sheet1`.
+Wait for the next 2 PM ET pull. A tab named for that date (e.g. `2026-07-22`)
+should appear in the sheet with the full board, and each day's pull adds a fresh
+one. Only the scheduled pull writes to the sheet: opening the dashboard,
+**Refresh now** and `/api/cron/pull?force=1` leave it alone, so they can't
+overwrite the 2 PM record. You can delete the empty default `Sheet1`.
 
 ## Updating the script later
 Always update via **Deploy → Manage deployments → ✏️ edit the existing
@@ -132,4 +133,4 @@ function formatAllTabs() {
 - `lib/sheets.ts` — `boardToRows()` builds the grid (low/high, two-line day
   headers, Consensus/Spread), `mirrorBoardToSheet()` POSTs it. No-op and never
   throws when the env vars are absent, so the pull is unaffected until configured.
-- `lib/runPull.ts` — calls `mirrorBoardToSheet(board)` after each pull.
+- `lib/runPull.ts` — calls `mirrorBoardToSheet(board)` after the scheduled 2 PM pull only.

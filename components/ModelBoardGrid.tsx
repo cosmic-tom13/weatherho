@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ModelBoard, ModelId, DailyTemp, ConsensusDay, SpreadDay } from "@/lib/types";
 import { MODELS } from "@/lib/models";
-import { fmtTemp, fmtDayHeader } from "@/lib/format";
+import { fmtTemp, fmtDayHeader, tempHue } from "@/lib/format";
 
 function dayFor(
   board: ModelBoard,
@@ -14,10 +14,12 @@ function dayFor(
   return row?.days.find((d) => d.date === date);
 }
 
-/** Cell hue (0-60, blue→red), matching the shareable-artifact palette. */
-function cellHue(f: number | null | undefined): number {
-  if (f === null || f === undefined || Number.isNaN(f)) return 210;
-  return Math.max(6, Math.min(60, Math.round(42 - 2.48 * (f - 83))));
+/** Class and shading for a temperature cell; days without a forecast stay plain. */
+function cellShade(f: number | null | undefined) {
+  const hue = tempHue(f);
+  return hue === null
+    ? { className: "cell empty" }
+    : { className: "cell", style: { ["--h" as string]: hue } };
 }
 
 /** Spread-row saturation ratio (0-1), saturates around 12°F. */
@@ -257,8 +259,7 @@ export default function ModelBoardGrid() {
                   return (
                     <td
                       key={date}
-                      className="cell"
-                      style={{ ["--h" as string]: cellHue(d?.highF) }}
+                      {...cellShade(d?.highF)}
                     >
                       <span className="lo">{fmtTemp(d?.lowF)}</span>
                       <span className="hi">{fmtTemp(d?.highF)}</span>
@@ -275,7 +276,7 @@ export default function ModelBoardGrid() {
                 <span className="mkind">mean of {consensusModelCount} models</span>
               </th>
               {board.consensus.map((c) => (
-                <td key={c.date} className="cell" style={{ ["--h" as string]: cellHue(c.highF) }}>
+                <td key={c.date} {...cellShade(c.highF)}>
                   <span className="lo">{fmtTemp(c.lowF)}</span>
                   <span className="hi">{fmtTemp(c.highF)}</span>
                 </td>

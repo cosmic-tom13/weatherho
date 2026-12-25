@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  * Vercel Cron runs in UTC. 2 PM ET = 18:00 UTC (EDT) / 19:00 UTC (EST), so
  * vercel.json schedules BOTH 18:00 and 19:00 UTC and this guard ensures exactly
  * one of them proceeds — the one where local ET hour == 14. Pass ?force=1 to
- * bypass the guard (manual/testing).
+ * bypass the guard (manual/testing); forced pulls never write to the Sheet.
  */
 async function handle(req: Request): Promise<Response> {
   // Auth: Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
@@ -37,7 +37,7 @@ async function handle(req: Request): Promise<Response> {
   }
 
   try {
-    const { runDate, board } = await runPull();
+    const { runDate, board } = await runPull({ toSheet: !force });
     return NextResponse.json({
       ok: true,
       runDate,

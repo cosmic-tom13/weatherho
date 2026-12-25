@@ -3,7 +3,7 @@ import { runPull } from "@/lib/runPull";
 
 export const dynamic = "force-dynamic";
 
-/** Manual "Refresh now" — pulls an off-cycle run on demand. */
+/** Manual "Refresh now" — pulls an off-cycle run on demand (dashboard only, not the Sheet). */
 export async function POST() {
   try {
     const { runDate, board } = await runPull();

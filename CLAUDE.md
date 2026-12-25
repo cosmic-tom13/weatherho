@@ -55,6 +55,8 @@ Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
 - The 2pm pull POSTs the board to a Google **Apps Script web app** bound to one
   evergreen sheet ("WeatherHQ — KRDU Model Board (daily)"); the script writes a
   new **dated tab** per run. Setup steps + script: `docs/APPS_SCRIPT.md`.
+- **Only the scheduled 2 PM pull writes the Sheet** (`runPull({ toSheet: true })`). Page loads,
+  "Refresh now" and `?force=1` must not: they would overwrite the day's 2 PM record.
 - Env: `SHEETS_WEBHOOK_URL`, `SHEETS_WEBHOOK_SECRET`. Mirror is **no-op + never
   throws** when unset, so the pull is unaffected until configured.
 - Chosen over a service account to avoid key management and keep the sheet

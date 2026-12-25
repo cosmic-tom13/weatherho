@@ -304,6 +304,10 @@ td.cell {
   background: color-mix(in srgb, hsl(var(--h) 68% 52%) var(--cell-mix), var(--panel));
 }
 
+td.cell.empty {
+  background: var(--panel-2);
+}
+
 td.cell .lo {
   font-weight: 550;
   font-size: 13px;
@@ -387,10 +391,12 @@ td.scell {
   border: 1px solid var(--line);
   background: linear-gradient(
     90deg,
-    hsl(220 68% 52% / 0.5),
-    hsl(150 60% 50% / 0.45),
-    hsl(45 80% 55% / 0.55),
-    hsl(8 72% 52% / 0.6)
+    hsl(255 68% 52% / 0.5),
+    hsl(215 68% 52% / 0.5) 25%,
+    hsl(160 68% 52% / 0.5) 46%,
+    hsl(95 68% 52% / 0.5) 63%,
+    hsl(42 68% 52% / 0.55) 84%,
+    hsl(7 68% 52% / 0.6)
   );
 }
 

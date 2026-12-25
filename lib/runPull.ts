@@ -11,13 +11,16 @@ export interface PullResult {
 }
 
 /**
- * The daily pull: fetch all models, assemble the board, persist it, and mirror
- * it to the Google Sheet (best-effort; no-op unless the webhook is configured).
+ * Fetch all models, assemble the board and persist it.
+ *
+ * The Google Sheet is the meteorologist's daily 2 PM record, so only the
+ * scheduled pull may write it (`toSheet`). Page loads and manual refreshes must
+ * not, or they would overwrite that day's tab with off-cycle numbers.
  */
-export async function runPull(): Promise<PullResult> {
+export async function runPull({ toSheet = false } = {}): Promise<PullResult> {
   const board = await buildBoard(KRDU);
   const runDate = etRunDate();
   await getStore().saveBoard(board, runDate);
-  await mirrorBoardToSheet(board);
+  if (toSheet) await mirrorBoardToSheet(board);
   return { runDate, board };
 }

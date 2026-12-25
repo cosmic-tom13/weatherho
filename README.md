@@ -63,7 +63,9 @@ tier at launch, just set these — **no code change**:
 
 `/api/cron/pull` is triggered by Vercel Cron. Vercel Cron is UTC, so `vercel.json` schedules
 **both 18:00 and 19:00 UTC** and the handler runs only when local ET hour == 14 — exactly one
-fires year-round across DST. Add `?force=1` to bypass the guard for testing.
+fires year-round across DST. Add `?force=1` to bypass the guard for testing;
+only the scheduled pull writes to the Google Sheet, so forced pulls, page loads and
+"Refresh now" never change it.
 
 - `GET /api/data` — latest board (builds a first pull if none stored).
 - `POST /api/refresh` — manual "Refresh now".
