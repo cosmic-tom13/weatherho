@@ -39,6 +39,7 @@ export const MODELS: ModelConfig[] = [
     endpoint: "ensemble",
     omModel: "gfs_seamless",
     members: 31,
+    note: "raw, not downscaled",
   },
   {
     id: "nbm",

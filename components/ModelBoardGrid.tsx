@@ -239,6 +239,7 @@ export default function ModelBoardGrid() {
                 <th scope="row" className="rowh">
                   <span className="mlabel">{m.label}</span>
                   <span className="mkind">{kindLabel(m)}</span>
+                  {m.note && <span className="mkind">{m.note}</span>}
                 </th>
                 {board.dates.map((date) => {
                   const d = dayFor(board, m.id, date);

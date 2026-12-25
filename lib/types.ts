@@ -29,6 +29,8 @@ export interface ModelConfig {
   omModel?: string;
   /** Approximate member count for ensembles (display only). */
   members?: number;
+  /** Short qualifier shown with the label on the dashboard and Sheet. */
+  note?: string;
   /** When true, this row is shown but excluded from Consensus/Spread math. */
   excludeFromConsensus?: boolean;
 }

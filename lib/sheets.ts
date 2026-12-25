@@ -67,7 +67,8 @@ export function boardToRows(board: ModelBoard): string[][] {
   rows.push(["Model", ...board.dates.map((d, i) => dayHeader(d, i))]);
 
   for (const m of MODELS) {
-    const label = m.excludeFromConsensus ? `${m.label} — reference` : m.label;
+    const name = m.note ? `${m.label} (${m.note})` : m.label;
+    const label = m.excludeFromConsensus ? `${name} — reference` : name;
     rows.push([label, ...board.dates.map((d) => cell(m.id, d))]);
   }
 
