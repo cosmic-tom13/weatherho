@@ -11,7 +11,7 @@ export type ModelId =
 
 export type ModelKind = "deterministic" | "ensemble" | "blend" | "official";
 
-export type DataSource = "open-meteo" | "nbm" | "nws";
+export type DataSource = "open-meteo" | "nbm" | "nws" | "gefs-downscaled";
 
 export type OpenMeteoEndpoint = "forecast" | "ensemble";
 
@@ -23,14 +23,12 @@ export interface ModelConfig {
   kind: ModelKind;
   /** Which upstream API this source comes from. */
   source: DataSource;
-  /** Open-Meteo API to use (open-meteo sources only). */
+  /** Open-Meteo API to use (open-meteo sources, and the GEFS fallback). */
   endpoint?: OpenMeteoEndpoint;
-  /** Open-Meteo `models=` value (open-meteo sources only). */
+  /** Open-Meteo `models=` value (open-meteo sources, and the GEFS fallback). */
   omModel?: string;
   /** Approximate member count for ensembles (display only). */
   members?: number;
-  /** Short qualifier shown with the label on the dashboard and Sheet. */
-  note?: string;
   /** When true, this row is shown but excluded from Consensus/Spread math. */
   excludeFromConsensus?: boolean;
 }
@@ -57,6 +55,10 @@ export interface ModelForecast {
   days: DailyTemp[];
   /** Set when this source failed to fetch; days will be empty. */
   error?: string;
+  /** Which version of the data this is; shown with the label. */
+  note?: string;
+  /** Model run time (ISO), when the source tells us. */
+  run?: string;
 }
 
 export interface GeoPoint {

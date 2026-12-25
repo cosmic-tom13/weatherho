@@ -35,11 +35,12 @@ export const MODELS: ModelConfig[] = [
     id: "gefs",
     label: "GEFS",
     kind: "ensemble",
-    source: "open-meteo",
+    // NOAA's 2.5 km downscaled mean (lib/gefs.ts); the Open-Meteo settings
+    // below are the raw GEFS shown when NOAA's server is unavailable.
+    source: "gefs-downscaled",
     endpoint: "ensemble",
     omModel: "gfs_seamless",
     members: 31,
-    note: "raw, not downscaled",
   },
   {
     id: "nbm",

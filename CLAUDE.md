@@ -14,13 +14,13 @@ chief meteorologist. Full spec: `docs/PLAN.md`.
 - **Output:** web dashboard **+** auto-updated Google Sheet (dated tab per day).
 - **Stack:** Next.js (App Router, TS) on Vercel; Vercel Postgres; Vercel Cron.
 
-## The 5 models (Open-Meteo, except NBM)
+## The 5 models (Open-Meteo, except NBM and GEFS)
 | Model | Type | Endpoint | `models=` |
 |---|---|---|---|
 | ECMWF | deterministic | Forecast API | `ecmwf_ifs025` |
 | ECMWF EPS | ensemble (51) | Ensemble API | `ecmwf_ifs025` |
 | GFS | deterministic | Forecast API | `gfs_seamless` |
-| GEFS | ensemble (31) | Ensemble API | `gfs_seamless` |
+| GEFS | ensemble (31), 2.5 km downscaled mean | NOAA NOMADS (`lib/gefs.ts`) | `gfs_seamless` (raw fallback) |
 | NWS NCEP Blend (NBM) | blend | NOAA station bulletins (`lib/nbm.ts`) | n/a |
 
 Deterministic: `daily=temperature_2m_max,temperature_2m_min`. Ensembles: fetch hourly
@@ -31,6 +31,14 @@ Always `temperature_unit=fahrenheit&timezone=America/New_York&forecast_days=10`.
 - Read from NOAA's public S3 bulletins (NBE + NBX, `TXN` line, station KRDU), **not** Open-Meteo,
   whose NBM lows ran 1–3°F warm vs. the official max/min. 12Z = that morning's low; 00Z = prior day's high.
 - Uses the newest complete run; evening runs lack tomorrow's low, filled from the run 6 h earlier.
+
+### GEFS (`lib/gefs.ts`, `lib/grib2.ts`)
+- The meteorologist relies on the **downscaled** GEFS, so the row is NOAA's 2.5 km NDGD ensemble mean from
+  NOMADS' GRIB filter (~66 tiny requests per pull; NOMADS allows 120/min). Mean only, so no ± spread.
+- Files hold 3-/6-hourly temperatures, not daily max/min: highs run ~1°F under weathermodels.com. Shown as is.
+- Backups, in order: retry; previous run if the newest is missing/partial; raw Open-Meteo GEFS.
+  The row's `note` ("downscaled 2.5 km" / "raw, not downscaled") always says which one is shown.
+- Finished runs are cached with `unstable_cache`; a first pull takes ~25 s.
 
 ### Extra source: NWS official forecast (`lib/nws.ts`)
 - **api.weather.gov** point forecast added as a 6th row (`source: "nws"`). Two-step:

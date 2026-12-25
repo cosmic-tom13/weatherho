@@ -43,6 +43,12 @@ describe("sheets grid", () => {
     expect(nws[0]).toContain("— reference");
     expect(nws[1]).toBe("67 / 87");
     expect(nws[2]).toBe(""); // no day 2 for NWS
+    // a row's data-version note follows its label
+    const noted = boardToRows({
+      ...board,
+      rows: [{ modelId: "gefs", retrievedAt: "x", days: [], note: "downscaled 2.5 km" }],
+    });
+    expect(noted.map((r) => r[0])).toContain("GEFS (downscaled 2.5 km)");
     // run line pins 2:00 PM
     expect(rows[1][0]).toContain("2:00 PM ET");
   });

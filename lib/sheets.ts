@@ -61,13 +61,14 @@ export function boardToRows(board: ModelBoard): string[][] {
   const rows: string[][] = [];
   rows.push([`WeatherHQ — Model Board — ${board.location.label}`]);
   rows.push([
-    `Run: ${runDate}, 2:00 PM ET   ·   Sources: Open-Meteo + NOAA NBM + api.weather.gov (free)   ·   Each cell: Low / High °F`,
+    `Run: ${runDate}, 2:00 PM ET   ·   Sources: Open-Meteo + NOAA + api.weather.gov (free)   ·   Each cell: Low / High °F`,
   ]);
   rows.push([]);
   rows.push(["Model", ...board.dates.map((d, i) => dayHeader(d, i))]);
 
   for (const m of MODELS) {
-    const name = m.note ? `${m.label} (${m.note})` : m.label;
+    const note = board.rows.find((r) => r.modelId === m.id)?.note;
+    const name = note ? `${m.label} (${note})` : m.label;
     const label = m.excludeFromConsensus ? `${name} — reference` : name;
     rows.push([label, ...board.dates.map((d) => cell(m.id, d))]);
   }

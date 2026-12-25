@@ -20,7 +20,8 @@ flowchart TB
     direction LR
     om1["Open-Meteo Forecast API<br/><b>ECMWF · GFS</b><br/>daily max/min °F"]
     nbm["NOAA NBM bulletins (S3)<br/><b>NBM</b><br/>official max/min °F"]
-    om2["Open-Meteo Ensemble API<br/><b>ECMWF EPS (51) · GEFS (31)</b><br/>hourly/member → mean + spread"]
+    om2["Open-Meteo Ensemble API<br/><b>ECMWF EPS (51)</b> · raw GEFS (backup)<br/>hourly/member → mean + spread"]
+    gefs["NOAA NOMADS<br/><b>GEFS</b> 2.5 km downscaled mean<br/>3-/6-hourly → daily max/min"]
     nws["api.weather.gov<br/><b>NWS</b> official (points→forecast)<br/>day = high / night = low"]
   end
 
@@ -40,7 +41,7 @@ flowchart TB
 | ECMWF | deterministic | Open-Meteo Forecast (`ecmwf_ifs025`) | daily max/min |
 | ECMWF EPS | ensemble (51) | Open-Meteo Ensemble (`ecmwf_ifs025`) | member mean + spread |
 | GFS | deterministic | Open-Meteo Forecast (`gfs_seamless`) | daily max/min |
-| GEFS | ensemble (31) | Open-Meteo Ensemble (`gfs_seamless`) | member mean + spread |
+| GEFS | ensemble (31), downscaled mean | NOAA NOMADS, 2.5 km NDGD grid | no spread; backups: previous run, then raw Open-Meteo GEFS (labeled) |
 | NBM | blend | NOAA station bulletins, `TXN` line | NWS National Blend of Models |
 | NWS | official | api.weather.gov | **reference only** (excluded from Consensus); ~Days 1–6 |
 

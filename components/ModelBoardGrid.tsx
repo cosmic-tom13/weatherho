@@ -26,6 +26,11 @@ function spreadRatio(rangeF: number | null | undefined): number {
   return Math.max(0, Math.min(1, rangeF / 12));
 }
 
+/** Which version of the data a row holds, e.g. "downscaled 2.5 km". */
+function noteFor(board: ModelBoard, id: ModelId): string | undefined {
+  return board.rows.find((r) => r.modelId === id)?.note;
+}
+
 function kindLabel(m: (typeof MODELS)[number]): string {
   const base =
     m.kind === "ensemble"
@@ -239,7 +244,9 @@ export default function ModelBoardGrid() {
                 <th scope="row" className="rowh">
                   <span className="mlabel">{m.label}</span>
                   <span className="mkind">{kindLabel(m)}</span>
-                  {m.note && <span className="mkind">{m.note}</span>}
+                  {noteFor(board, m.id) && (
+                    <span className="mkind">{noteFor(board, m.id)}</span>
+                  )}
                 </th>
                 {board.dates.map((date) => {
                   const d = dayFor(board, m.id, date);
