@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wes Hohenstein | Meteorologist, Speaker and Emcee (draft)</title>
+<meta name="description" content="Design proposal for the website of Raleigh meteorologist Wes Hohenstein.">
+<style>
+/*FONTS*/
+:root{--navy:#0F2A4D;--sky:#3F6B9B;--sky-soft:#A9C1DB;--sun:#F8E0A6;--ink:#22262C;--slate:#4A4E55;--mist:#F1F4F8;
+--brush:"Kaushan Script",cursive;--name:"Julius Sans One",sans-serif;--body:Roboto,Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.65 var(--body);color:var(--ink);background:#fff}
+img{max-width:100%;display:block}a{color:var(--sky)}
+:focus-visible{outline:3px solid #E0A526;outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:20}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.brush{font-family:var(--brush);font-weight:400;color:var(--sky);font-size:clamp(38px,5.4vw,64px);line-height:1.15;text-align:center;margin:0;text-wrap:balance}
+h3{font-size:21px;line-height:1.3;margin:0 0 8px}
+.pill{display:inline-block;border:0;border-radius:40px;background:var(--sun);color:#2b2b2b;font:700 17px/1.2 var(--body);padding:16px 30px;text-decoration:none;cursor:pointer}
+[hidden]{display:none!important}
+.pill:hover{background:#f3d387}
+.center{text-align:center}
+/* draft bar */
+.draft{background:var(--navy);color:#fff;font-size:14px;padding:7px 24px;display:flex;gap:16px;justify-content:space-between;align-items:center}
+.draft button{background:none;border:1px solid #fff;color:#fff;border-radius:20px;padding:5px 14px;font:500 14px var(--body);cursor:pointer;white-space:nowrap}
+.note{display:none;margin:12px auto;padding:9px 14px;border-left:4px solid #E0A526;background:#FFF8E3;color:#4b3b0c;font-size:14.5px;line-height:1.5;text-align:left;max-width:760px}.svc .note,.bio .note,.block .note,.wrap>.lead+.note{margin-left:0}
+.notes .note{display:block}
+/* header */
+header.site{background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.28);position:sticky;top:0;z-index:10}
+.bar{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:block;width:156px;flex:none}.logo svg{display:block;width:100%}
+nav ul{list-style:none;margin:0;padding:0}
+nav>ul{display:flex;gap:4px}
+nav li{position:relative}
+nav a{display:block;padding:10px 12px;color:#55595f;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.09em;text-transform:uppercase;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:hover{color:#000}nav a[aria-current]{color:#000;border-color:#000}
+nav .sub{display:none;position:absolute;left:0;top:100%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22);min-width:220px;padding:6px 0}
+nav li:hover>.sub,nav li:focus-within>.sub{display:block}
+.burger{display:none;background:none;border:2px solid var(--sky);color:var(--sky);border-radius:30px;font:700 15px var(--body);padding:9px 18px;cursor:pointer}
+/* hero */
+.hero{position:relative;background:#10264a url(assets/hero.jpg) center/cover;color:#fff;min-height:580px;display:grid;grid-template-columns:1fr 1.15fr;align-items:end;overflow:hidden;padding:0 max(24px,calc(50vw - 600px))}
+.hero .pic{align-self:center;justify-self:center;width:300px;padding-bottom:32px}
+.hero .pic img{width:100%;border:8px solid #fff;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.hero .words{align-self:center;padding:56px 0 90px;text-align:center}
+.hero h1{font-family:var(--name);font-weight:400;font-size:clamp(38px,5.2vw,70px);line-height:1.08;color:var(--sun);margin:0;text-shadow:2px 3px 4px rgba(0,0,0,.5)}
+.hero p{font-size:clamp(20px,2.2vw,27px);line-height:1.35;font-weight:500;margin:18px auto 30px;max-width:22em}
+.strip{position:relative;z-index:2;max-width:980px;margin:-32px auto 0;background:var(--sky-soft);text-align:center;padding:18px 24px;font-weight:700;font-size:20px}
+.strip a{color:var(--navy)}
+section.s{padding:76px 0}
+/* checklist */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:44px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+.checks li{display:grid;grid-template-columns:62px 1fr;gap:18px;align-items:center}
+.checks b{display:block;font-size:20px;line-height:1.3}.checks span{color:#555a61}
+.frame{margin:0}.frame img{width:100%;border-radius:6px}.frame figcaption{font-size:13px;color:#5d6269;margin-top:8px}
+.slot{background:var(--mist);border:2px dashed var(--sky-soft);border-radius:6px;min-height:350px;display:grid;place-items:center;text-align:center;padding:24px;color:#50555c}.slot div{max-width:270px}.slot b{display:block;color:var(--navy);font-size:19px}
+/* bands */
+.band{background:var(--sky) url(assets/band.jpg) center/cover;color:#fff}
+.band .brush{color:#fff;text-shadow:0 2px 6px rgba(15,42,77,.35)}
+.band p{max-width:720px;margin:18px auto 0;font-size:19px;font-weight:500;text-align:center}
+.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:46px 0}
+.icons a{color:#fff;text-decoration:none;text-align:center;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:17px;padding:14px;border-radius:14px}
+.icons a:hover{background:rgba(15,42,77,.28)}.icons svg{width:80px;height:80px;display:block;margin:0 auto 14px}
+.title{padding:62px 0}
+.pagepic span{display:none}.notes .pagepic span{display:block;background:rgba(15,42,77,.75);color:#fff;padding:8px 16px;border-radius:20px;font-size:15px}.pagepic{display:grid;place-items:center;padding:16px;text-align:center;height:300px;background:#10264a url(assets/hero.jpg) center 60%/cover}
+/* carousels */
+.car{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;max-width:980px;margin:36px auto 0;padding:0 16px}
+.arrow{background:none;border:0;cursor:pointer;padding:10px;color:var(--navy)}.arrow svg{width:22px;display:block}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.station{flex:0 0 calc((100% - 54px)/4);scroll-snap-align:start;text-align:center;color:#50555c;padding:12px 4px}
+.station b{display:block;font-size:30px;line-height:1.1;font-weight:700}
+.quoteband{background:linear-gradient(90deg,#fff,var(--sun) 20%,var(--sun) 80%,#fff);padding:46px 0;margin-top:30px}
+.quoteband .car{margin-top:0}
+.quote{flex:0 0 100%;scroll-snap-align:start;text-align:center;padding:0 12px}
+.quote p{font-size:20px;max-width:640px;margin:0 auto 12px}
+/* services */
+.svc{scroll-margin-top:90px;display:grid;grid-template-columns:100px 1fr;gap:34px;padding:52px 0;border-bottom:2px solid var(--sun)}
+.svc:last-of-type{border:0}.svc>svg{width:100px;color:var(--sky)}
+.svc .brush{text-align:left;font-size:clamp(34px,4.4vw,50px)}.svc .lead{font-size:19px;font-weight:500;margin:8px 0 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.cols ul,.plain{margin:0;padding-left:20px}
+/* bio */
+.bio{display:grid;grid-template-columns:236px 1fr;gap:42px;align-items:start}.bio p:first-child{margin-top:0}
+.time{list-style:none;padding:0;margin:36px auto 0;max-width:800px}
+.time li{display:grid;grid-template-columns:150px 1fr;gap:26px;padding:0 0 28px}
+.time li>b{color:var(--sky);font-size:19px;text-align:right;line-height:1.35}
+.time div{border-left:3px solid var(--sky-soft);padding-left:26px}.time h3{margin:0}.time p{margin:4px 0 0}
+.block{max-width:800px;margin:0 auto}.block .brush{margin:52px 0 16px}
+/* ready */
+.jump{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 30px}
+details{border:2px solid var(--sky-soft);border-radius:26px;margin:0 0 14px;scroll-margin-top:120px}
+summary{cursor:pointer;padding:16px 26px;font-weight:700;font-size:20px;color:var(--navy)}
+details .in{padding:0 26px 22px}
+.kit{background:var(--mist);border-radius:26px;padding:34px;margin-top:46px;scroll-margin-top:120px}
+.kit .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;margin:24px 0}
+.kit label{display:flex;gap:12px;padding:7px 0;cursor:pointer}.kit input{width:21px;height:21px;margin:3px 0 0;accent-color:var(--sky);flex:none}
+/* facts */
+.fact{max-width:760px;margin:0 auto;text-align:center}
+.fact .q{font-size:clamp(24px,3vw,34px);line-height:1.3;font-weight:700;color:var(--navy);min-height:2.7em;margin:0 0 24px;text-wrap:balance}
+.fact .a{font-size:19px;min-height:7.5em}.fact .end{font-family:var(--brush);font-size:38px;color:var(--sky);display:block;line-height:1.3;margin-top:10px}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.ghost{background:#fff;border:2px solid var(--sky);color:var(--sky)}.ghost:hover{background:var(--mist)}
+/* videos, posts */
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.vid .screen{aspect-ratio:16/9;background:#10264a url(assets/hero.jpg) center/cover;display:grid;place-items:center;color:#fff;font-weight:500;margin-bottom:12px}
+.screen svg{width:64px}.screen span{display:block;text-align:center;font-size:14px}
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:36px}
+.filters button{border:2px solid var(--sky-soft);background:#fff;border-radius:30px;padding:9px 20px;font:500 15px var(--body);cursor:pointer;color:var(--navy)}
+.filters button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.post{padding:22px 0;border-bottom:1px solid #d6dde6}.post p{margin:0}.post small{color:#5d6269;font-size:14.5px}
+/* form */
+form{max-width:900px;margin:30px auto 0;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.f{grid-column:span 2}.f.half{grid-column:span 3}.f.full{grid-column:1/-1}
+.f label{display:block;font-weight:700;color:var(--navy);font-size:15px;margin:0 0 6px 20px}
+input:not([type=checkbox]),select,textarea{width:100%;border:2px solid var(--sky-soft);border-radius:30px;padding:13px 20px;font:17px var(--body);background:#fff;color:var(--ink)}
+textarea{border-radius:26px;min-height:140px}
+.msg{grid-column:1/-1;text-align:center;font-weight:500;margin:0}
+.join{display:flex;gap:10px;max-width:520px;margin:24px auto 0}
+/* footer */
+.touch{text-align:center;position:relative;z-index:2;margin-bottom:-44px}
+.touch a{display:inline-block;background:var(--sky);color:#fff;font:400 clamp(32px,4vw,46px)/1.2 var(--brush);padding:14px 54px 18px;border-radius:60px;text-decoration:none}
+.touch a:hover{background:var(--navy)}
+footer{background:var(--slate) url(assets/foot.jpg) center/cover;color:#fff;padding:92px 0 0}
+.ft{display:grid;grid-template-columns:250px 1fr;gap:50px;align-items:center;padding-bottom:42px}
+.soc{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}
+.soc a,.soc span.off{width:46px;height:46px;border-radius:50%;background:#fff;color:#3c4046;display:grid;place-items:center;font-weight:700;text-decoration:none;font-size:17px}
+.soc span.off{opacity:.45}
+.legal{background:#34373c;font-size:13.5px;padding:18px 0;line-height:1.6}.legal a{color:var(--sun)}
+.legal p{margin:0 0 6px}
+main>div{display:none}main>div.on{display:block}
+@media(max-width:1080px){.burger{display:block}nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;box-shadow:0 8px 14px rgba(0,0,0,.25);padding:8px 24px 18px;max-height:75vh;overflow:auto}nav.open{display:block}nav>ul{display:block}nav .sub{display:block;position:static;box-shadow:none;padding:0 0 0 18px}nav a{white-space:normal}}
+@media(max-width:760px){section.s{padding:56px 0}.hero{grid-template-columns:1fr;padding:0 20px}.hero .words{order:-1;padding:44px 0 10px}.hero .pic{width:240px;margin:0 auto 24px}.two,.bio,.cols,.vids,.ft,.kit .grid{grid-template-columns:1fr}.icons{grid-template-columns:1fr}.svc{scroll-margin-top:90px;grid-template-columns:1fr;gap:14px}.svc>svg{width:70px}.station{flex-basis:calc((100% - 18px)/2)}.time li{grid-template-columns:1fr;gap:4px}.time li>b{text-align:left}.f,.f.half{grid-column:1/-1}.logo{width:138px}.strip{margin:-26px 16px 0}.join{flex-direction:column}.pagepic span{display:none}.notes .pagepic span{display:block;background:rgba(15,42,77,.75);color:#fff;padding:8px 16px;border-radius:20px;font-size:15px}.pagepic{display:grid;place-items:center;padding:16px;text-align:center;height:180px}.car{grid-template-columns:34px 1fr 34px;padding:0 6px;gap:4px}.arrow{padding:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body *{visibility:hidden}.kit,.kit *{visibility:visible}.kit{position:absolute;left:0;top:0;width:100%}.kit button{display:none}}
+</style>
+</head>
+<body class="notes">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 220 104"><text x="4" y="82" font-family="Kaushan Script" font-size="82" fill="currentColor">Wes</text><g fill="none" stroke="#E6B84C" stroke-width="7" stroke-linecap="round"><path d="M160 60a16 16 0 0 1 16 16M160 38a38 38 0 0 1 38 38M160 16a60 60 0 0 1 56 60"/></g><circle cx="160" cy="77" r="6" fill="#E6B84C"/></symbol>
+<symbol id="check" viewBox="0 0 62 58"><rect x="3" y="11" width="43" height="43" rx="8" fill="none" stroke="#7FA0C4" stroke-width="4"/><path d="M14 30l12 14L58 4" fill="none" stroke="#E9BE58" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="mic" viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"><rect x="28" y="8" width="24" height="38" rx="12"/><path d="M17 36c0 30 46 30 46 0M40 59v13M26 72h28"/></g></symbol>
+<symbol id="school" viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30L40 15l34 15-34 15zM20 38v18c10 10 30 10 40 0V38M74 30v22"/></g></symbol>
+<symbol id="cam" viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="32" width="60" height="38" rx="5"/><path d="M10 30l4-14 56-6 1 11zM29 14l-7 15M48 12l-7 16M24 46h32M24 57h20"/></g></symbol>
+<symbol id="play" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="4"/><path d="M26 20l20 12-20 12z" fill="currentColor"/></symbol>
+<symbol id="l" viewBox="0 0 22 40"><path d="M19 3L3 20l16 17" fill="none" stroke="currentColor" stroke-width="3.500"/></symbol>
+<symbol id="r" viewBox="0 0 22 40"><path d="M3 3l16 17L3 37" fill="none" stroke="currentColor" stroke-width="3.500"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<div class="draft"><span>Design proposal for Wes to review. Not a live site.</span><button id="nt" aria-pressed="true">Hide review notes</button></div>
+<header class="site"><div class="bar">
+<a class="logo" href="#/" aria-label="Wes Hohenstein home" style="color:var(--sky)"><svg viewBox="0 0 220 104"><use href="#logo"/></svg></a>
+<button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><ul>
+<li><a href="#/about">About</a></li><li><a href="#/services">Services</a></li>
+<li><a href="#/ready">Weather Ready</a><ul class="sub"><li><a href="#/ready/hurricane">Hurricanes</a></li><li><a href="#/ready/tornado">Tornadoes</a></li><li><a href="#/ready/flood">Flooding</a></li><li><a href="#/ready/lightning">Lightning</a></li><li><a href="#/ready/winter">Winter storms</a></li><li><a href="#/ready/heat">Extreme heat</a></li><li><a href="#/ready/kit">Emergency kit</a></li></ul></li>
+<li><a href="#/facts">Weather Facts</a></li><li><a href="#/videos">Videos</a></li><li><a href="#/news">In the News</a></li><li><a href="#/contact">Contact</a></li></ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+
+<div data-p="home">
+<div class="hero"><div class="pic"><img src="assets/wes.jpg" alt="Wes Hohenstein smiling outdoors in a blue polo shirt"></div>
+<div class="words"><h1>Wes Hohenstein</h1><p>The Triangle's meteorologist, for your stage, classroom or event</p><a class="pill" href="#/videos">Watch Wes's reel</a></div></div>
+<div class="strip"><a href="#/contact">Check Wes's availability for your event</a></div>
+<div class="wrap"><p class="note">The reference site uses this strip to sell a book. Here it points to bookings. Swap in whatever Wes most wants visitors to do.</p></div>
+<section class="s"><div class="wrap"><h2 class="brush">Chief Meteorologist &amp; Emcee:</h2>
+<div class="two"><ul class="checks">
+<li><svg viewBox="0 0 62 58"><use href="#check"/></svg><div><b>On air in Raleigh since 2006</b><span>Weeknights on CBS 17 News</span></div></li>
+<li><svg viewBox="0 0 62 58"><use href="#check"/></svg><div><b>The face of Emmy-winning promos</b><span>The "that's a fact" campaign won for the station in 2014</span></div></li>
+<li><svg viewBox="0 0 62 58"><use href="#check"/></svg><div><b>AMS Seal of Approval</b><span>American Meteorological Society</span></div></li>
+<li><svg viewBox="0 0 62 58"><use href="#check"/></svg><div><b>At home in front of a crowd</b><span>School talks, benefits and community events</span></div></li></ul>
+<div class="slot"><div><b>Photo needed</b>Wes on stage or in the field, cut out on white like the reference site</div></div></div>
+<p class="note">Facts come from Wikipedia and need Wes's confirmation, especially the AMS Seal. The hero photo is from 2010 and small. New photography is the biggest upgrade available to this page.</p>
+<p class="center"><a class="pill" href="#/about">Read Wes's story</a></p></div></section>
+<section class="s band"><div class="wrap"><h2 class="brush">Services:</h2><p>Weather is the one topic every room already talks about. Wes brings the science, the stories and the timing to keep them listening.</p>
+<div class="icons"><a href="#/services/speaking"><svg><use href="#mic"/></svg>Speaker &amp; emcee</a><a href="#/services/schools"><svg><use href="#school"/></svg>Schools &amp; groups</a><a href="#/services/media"><svg><use href="#cam"/></svg>Video &amp; voice</a></div>
+<div class="center"><a class="pill" href="#/services">See all services</a></div></div></section>
+<section class="s" style="padding-bottom:30px"><h2 class="brush">Seen On:</h2>
+<div class="car" data-car><button class="arrow" aria-label="Previous stations"><svg viewBox="0 0 22 40"><use href="#l"/></svg></button><div class="track" tabindex="0" aria-label="Stations">
+<div class="station"><b>WNCN</b>Raleigh</div><div class="station"><b>KPRC</b>Houston</div><div class="station"><b>KTVX</b>Salt Lake City</div><div class="station"><b>KLFY</b>Lafayette</div><div class="station"><b>KOLD</b>Tucson</div></div><button class="arrow" aria-label="Next stations"><svg viewBox="0 0 22 40"><use href="#r"/></svg></button></div>
+<div class="wrap"><p class="note">Station names are set as plain text. Logos are trademarks and need each station's permission.</p></div></section>
+<div class="quoteband"><h2 class="brush" style="font-size:40px;margin-bottom:20px">Kind Words</h2><div class="car" data-car><button class="arrow" aria-label="Previous testimonial"><svg viewBox="0 0 22 40"><use href="#l"/></svg></button><div class="track" tabindex="0" aria-label="Testimonials">
+<div class="quote"><p>[Testimonial from an event organizer goes here]</p><b>[Name, organization]</b></div><div class="quote"><p>[Testimonial from a teacher or principal goes here]</p><b>[Name, school]</b></div><div class="quote"><p>[Testimonial from a colleague goes here]</p><b>[Name, title]</b></div></div><button class="arrow" aria-label="Next testimonial"><svg viewBox="0 0 22 40"><use href="#r"/></svg></button></div></div>
+</div>
+
+<div data-p="about"><div class="pagepic"><span>Wide photo needed: relaxed portrait, wide crop</span></div><div class="band title"><h1 class="brush">About:</h1></div>
+<section class="s"><div class="wrap"><div class="bio"><figure class="frame" style="max-width:236px"><img src="assets/wes.jpg" alt="Wes Hohenstein in 2010"><figcaption>Raleigh, 2010. Photo: Weathershow, CC BY-SA 3.0, cropped</figcaption></figure><div>
+<p>Wes Hohenstein has been telling the Triangle what the sky will do since September 2006. As Chief Meteorologist at WNCN, now CBS 17, he delivers the forecast on the 5, 6 and 11 p.m. newscasts.</p>
+<p>Viewers also know him as the man in a shirt and tie, standing in a lake, explaining the weather. Those promos ended with one line, "I'm Chief Meteorologist Wes Hohenstein and that's a fact," and won an Emmy Award for the station in 2014.</p>
+<p>Away from the studio, Wes talks weather with students and hosts community events.</p>
+<p class="note">Drafted from public sources. Wes should rewrite this in his own voice.</p></div></div>
+<h2 class="brush" style="margin-top:70px">Experience</h2>
+<ol class="time"><li><b>Early career</b><div><h3>KLFY, Lafayette, Louisiana</h3><p>Weekend, then weekday morning meteorologist.</p></div></li><li><b>Before 2003</b><div><h3>KTVX, Salt Lake City, Utah</h3><p>Morning show meteorologist.</p></div></li><li><b>2003 to 2006</b><div><h3>KPRC, Houston, Texas</h3><p>Morning meteorologist. Visited schools across southeast Texas by station helicopter for the Sunshine Award.</p></div></li><li><b>2006</b><div><h3>KOLD, Tucson, Arizona</h3><p>Freelance meteorologist.</p></div></li><li><b>2006 to today</b><div><h3>WNCN, Raleigh, North Carolina</h3><p>Chief Meteorologist, through the station's 2016 move from NBC to CBS.</p></div></li></ol>
+<div class="block"><h2 class="brush">Personal</h2><p>Born in Decatur, Illinois, and raised in St. Louis, Wes is a Cardinals fan. He and his wife live in Wake County.</p>
+<p class="note">Wes decides how much personal detail appears. This uses only what Wikipedia already lists.</p></div></div></section>
+<section class="s band"><div class="wrap"><h2 class="brush">Credentials</h2><ul class="plain" style="max-width:560px;margin:26px auto 0;font-size:19px;font-weight:500"><li>Bachelor of Science in Meteorology, Saint Louis University</li><li>American Meteorological Society Seal of Approval</li><li>[Any other certifications, awards or memberships]</li></ul></div></section>
+<section class="s" style="background:var(--mist)"><div class="wrap"><h2 class="brush">Photos &amp; Headshots</h2><div class="two" style="max-width:680px;margin:36px auto 0;align-items:start"><div class="slot"><div><b>Photo needed</b>A 2018 photo from Durham is free to use on Wikimedia Commons, with credit</div></div><figure class="frame"><img src="assets/wes-2010.jpg" alt="Wes Hohenstein smiling in a blue NBC 17 polo shirt" style="max-width:250px"><figcaption>Raleigh, 2010, when the station was NBC 17. Photo: Weathershow, CC BY-SA 3.0</figcaption></figure></div></div></section></div>
+
+<div data-p="services"><div class="pagepic"><span>Wide photo needed: Wes on stage with a microphone</span></div><div class="band title"><h1 class="brush">Services:</h1></div>
+<section class="s"><div class="wrap"><h2 style="color:var(--navy);font-size:28px;line-height:1.3;margin:0 0 10px">Bring a familiar face to your next event</h2><p style="font-size:19px;max-width:44em;margin:0">Based in the Triangle, Wes works with companies, schools, nonprofits and event planners who want a host or speaker their audience already trusts.</p>
+<p class="note" style="margin-left:0">Every service below is a suggestion for Wes to accept, edit or strike. The list may also need sign-off under his station agreement.</p>
+<div class="svc" id="svc-speaking"><svg viewBox="0 0 80 80"><use href="#mic"/></svg><div><h2 class="brush">Speaking &amp; Emcee</h2><p class="lead">A keynote, a benefit or an awards night, hosted by someone who works live every weeknight.</p><div class="cols"><div><h3>Services</h3><ul><li>Keynote speaker</li><li>Event emcee and host</li><li>Panel moderator</li><li>Benefit and fundraiser host</li></ul></div><div><h3>Topics</h3><ul><li>Behind the forecast: how a prediction gets made</li><li>North Carolina's wildest weather</li><li>Communicating when you can't be certain</li><li>Live TV, and the bug that went around the world</li></ul></div></div></div></div>
+<div class="svc" id="svc-schools"><svg viewBox="0 0 80 80"><use href="#school"/></svg><div><h2 class="brush">Schools &amp; Groups</h2><p class="lead">Weather talks for curious people of any age.</p><div class="cols"><div><h3>Services</h3><ul><li>Classroom and assembly talks</li><li>Career day and STEM events</li><li>Scout, library and camp visits</li><li>Civic and senior groups</li></ul></div><div><h3>Topics</h3><ul><li>Clouds, storms and the water cycle</li><li>Staying safe in severe weather</li><li>How to become a meteorologist</li></ul></div></div><p class="note">CBS 17 already runs school visits. Wes needs to say which visits are station business and which belong here.</p></div></div>
+<div class="svc" id="svc-media"><svg viewBox="0 0 80 80"><use href="#cam"/></svg><div><h2 class="brush">Video &amp; Voice</h2><p class="lead">On-camera and voice work from a broadcaster with more than 20 years on air.</p><div class="cols"><div><h3>Services</h3><ul><li>Corporate and training video</li><li>Voice-over and narration</li><li>Podcast and expert interviews</li></ul></div><div><h3>Consulting</h3><ul><li>Weather readiness for outdoor events</li><li>Severe weather plans for workplaces</li></ul></div></div></div></div>
+<p class="center"><button class="pill" type="button" data-kit>Download Wes's media kit</button></p><p class="center" id="kitmsg" role="status"></p></div></section></div>
+
+<div data-p="ready"><div class="pagepic"><span>Wide photo needed: Wes in front of a radar or storm sky</span></div><div class="band title"><h1 class="brush">Weather Ready:</h1><p>What to do before, during and after the weather that hits North Carolina hardest.</p></div>
+<section class="s"><div class="wrap" style="max-width:900px"><p class="note">General guidance consistent with the National Weather Service and Ready.gov, drafted for Wes to review before anything is published.</p>
+<details id="r-hurricane" open><summary>Hurricanes</summary><div class="in"><p>Damage reaches well inland. Fran came ashore near Cape Fear in September 1996 and still brought down trees and power across Raleigh.</p><ul><li>Look up your evacuation zone at KnowYourZone.nc.gov before the season starts on June 1.</li><li>Watch means hurricane conditions are possible. Warning means they are expected.</li><li>Bring in anything the wind can throw, and charge every device.</li></ul></div></details>
+<details id="r-tornado"><summary>Tornadoes</summary><div class="in"><ul><li>Go to the lowest floor, in an interior room without windows.</li><li>Leave a mobile home for a sturdy building before the storm arrives.</li><li>Keep a phone alert or weather radio on at night.</li></ul></div></details>
+<details id="r-flood"><summary>Flooding</summary><div class="in"><ul><li>Turn around, don't drown. Never drive around a barricade.</li><li>Six inches of moving water can knock down an adult. Twelve inches can carry away a small car.</li><li>Standard homeowners insurance usually doesn't cover floods.</li></ul></div></details>
+<details id="r-lightning"><summary>Lightning</summary><div class="in"><ul><li>If you can hear thunder, you are close enough to be struck. Go indoors.</li><li>A hard-topped car with the windows up is the next best shelter.</li><li>Wait 30 minutes after the last thunder before going back out.</li></ul></div></details>
+<details id="r-winter"><summary>Winter storms</summary><div class="in"><ul><li>Ice is often the bigger threat here. It takes down lines and makes roads slick fast.</li><li>Keep blankets, water and a charger in the car.</li><li>Run a generator outside only, at least 20 feet from the house.</li></ul></div></details>
+<details id="r-heat"><summary>Extreme heat</summary><div class="in"><ul><li>Never leave children or pets in a parked car, even for a minute.</li><li>Move outdoor work to the morning and drink water before you are thirsty.</li><li>Hot skin and confusion can mean heat stroke. Call 911.</li></ul></div></details>
+<div class="kit" id="r-kit"><h2 class="brush">Emergency Kit</h2><p class="center" style="margin:8px 0 0" id="kitcount" role="status">0 of 12 packed</p><div class="grid" id="kitgrid"></div><p class="center" style="margin:0"><button class="pill" type="button" onclick="print()">Print this checklist</button></p></div></div></section></div>
+
+<div data-p="facts"><div class="pagepic"><span>Wide photo needed: Wes in the lake, shirt and tie</span></div><div class="band title"><h1 class="brush">Weather Facts:</h1><p>Take a guess, then get the answer.</p></div>
+<section class="s"><div class="wrap"><div class="fact"><p class="q" id="fq"></p><div class="a" id="fa" aria-live="polite"></div><div class="row"><button class="pill" type="button" id="reveal">Show the answer</button><button class="pill ghost" type="button" id="next">Next fact</button></div></div>
+<p class="note" style="margin-top:44px">This page is new. It turns Wes's best-known line into something visitors can play with, and each fact can double as a social post. The facts need Wes's approval, and the station may own the campaign line.</p></div></section></div>
+
+<div data-p="videos"><div class="pagepic"><span>Wide photo needed: in the studio or behind the camera</span></div><div class="band title"><h1 class="brush">Videos:</h1></div>
+<section class="s"><div class="wrap"><p class="note">These are slots. Each will hold a YouTube or Vimeo player once Wes supplies links and the station clears any broadcast footage.</p><div class="vids" id="vids"></div></div></section></div>
+
+<div data-p="news"><div class="pagepic"><span>Wide photo needed: Wes with students or at a benefit</span></div><div class="band title"><h1 class="brush">In the News:</h1></div>
+<section class="s"><div class="wrap" style="max-width:860px"><div class="filters" role="group" aria-label="Filter posts"></div><div id="posts"></div>
+<h2 class="brush" style="margin-top:64px;font-size:44px">Get Wes's updates</h2><form class="join" data-demo="Preview only. Signup will work once a mailing list is connected." style="grid-template-columns:none"><input type="email" required aria-label="Email address" placeholder="Email address"><button class="pill">Join</button></form><p class="center" role="status"></p></div></section></div>
+
+<div data-p="contact"><div class="pagepic"><span>Wide photo needed: at a desk, facing the camera</span></div><div class="band title"><h1 class="brush">Get In Touch:</h1></div>
+<section class="s"><div class="wrap"><p class="center" style="font-weight:700;font-size:19px">Tell Wes about your event and how to reach you.</p>
+<form data-demo="Preview only. Nothing was sent. The live form will email Wes directly.">
+<div class="f"><label for="a1">First name</label><input id="a1" required autocomplete="given-name"></div><div class="f"><label for="a2">Last name</label><input id="a2" required autocomplete="family-name"></div><div class="f"><label for="a3">Phone number</label><input id="a3" type="tel" autocomplete="tel"></div>
+<div class="f full"><label for="a4">Email address</label><input id="a4" type="email" required autocomplete="email"></div>
+<div class="f half"><label for="a5">What do you need?</label><select id="a5"><option>Speaker or emcee</option><option>School or group visit</option><option>Video or voice work</option><option>Something else</option></select></div><div class="f half"><label for="a6">Event date, if you have one</label><input id="a6" type="date"></div>
+<div class="f full"><label for="a7">Message</label><textarea id="a7" required></textarea></div>
+<div class="f full center"><button class="pill">Send to Wes</button></div><p class="msg" role="status"></p></form>
+<p class="note">Same layout as the reference form, plus event type and date so Wes can answer in one reply.</p></div></section></div>
+</main>
+<div class="touch"><a href="#/contact">Get In Touch</a></div>
+<footer><div class="wrap ft"><svg viewBox="0 0 220 104" style="color:var(--sky-soft)" role="img" aria-label="Wes Hohenstein logo"><use href="#logo"/></svg><div><b style="font-size:20px">Follow Wes</b><div class="soc"><a href="https://x.com/WeatherWes" aria-label="Wes on X">X</a><a href="https://www.linkedin.com/in/wes-hohenstein-4702ba44/" aria-label="Wes on LinkedIn">in</a><span class="off" title="Link needed">f</span><span class="off" title="Link needed">ig</span><span class="off" title="Link needed">yt</span></div><p class="note">Faded icons are waiting for account links from Wes.</p></div></div>
+<div class="legal"><div class="wrap"><p>Draft proposal, 2026. This site is independent and is not operated or endorsed by WNCN, CBS 17 or its owner.</p><p>Weather information here is general education. For current warnings, follow the National Weather Service.</p><p>Photo of Wes: <a href="https://commons.wikimedia.org/wiki/File:Wes_Hohenstein_Shred_It_2010.jpg">Weathershow, 2010, via Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped in places.</p></div></div></footer>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* EDITABLE CONTENT */
+const KIT=["Water: one gallon per person per day, for several days","Food that won't spoil, for several days","Battery or hand-crank radio","Flashlight and extra batteries","First aid kit","Whistle to signal for help","Phone charger and backup battery","Prescriptions and glasses","Copies of ID and insurance papers","Cash in small bills","Food, water and a leash for pets","Manual can opener"];
+const FACTS=[["What is the hottest temperature ever recorded in North Carolina?","110°F, in Fayetteville, on August 21, 1983."],["How cold has it gotten in North Carolina?","34 degrees below zero, on Mount Mitchell, on January 21, 1985."],["What was Raleigh's biggest snowstorm on record?","20.3 inches at RDU airport, in January 2000."],["How hot is a bolt of lightning?","It can heat the air to about 50,000°F, roughly five times hotter than the surface of the sun."],["You count 10 seconds between lightning and thunder. How far away was it?","About two miles. Sound covers a mile in roughly five seconds. Either way, you should already be indoors."]];
+const VIDS=[["Speaker and emcee reel","Two minutes of Wes on stage and on camera."],["The \"that's a fact\" promos","Shirt, tie, lake. The campaign that won the station an Emmy Award."],["The bug heard around the world","Wes swallows an insect live on air in 2011 and makes headlines far from Raleigh."],["Severe weather coverage","A clip that shows how Wes works when it matters most."]];
+const POSTS=[["Community","Piedmont Farm Animal Refuge benefit","Listed as guest speaker and emcee for the refuge's benefit in Raleigh.","https://www.piedmontrefuge.org/2026-benefit-for-the-animals"],["Community","Golden retriever rescue fundraiser, 2023","Emcee for the afternoon in Cary.","https://www.cbs17.com/news/local-news/wake-county-news/neuse-river-retriever-rescue-raises-10000-for-dogs/"],["Schools","Pine Springs Preparatory Academy, January 2020","School visit in Holly Springs.","https://www.cbs17.com/weather/school-visits/pine-springs-preparatory-academy-gets-vist-from-cbs-17/"],["Schools","LaFayette Elementary School, November 2019","A weather talk with fifth graders in Harnett County.","https://www.cbs17.com/weather/school-visits/wes-hohenstein-talks-weather-at-lafayette-elementary-school/"],["Schools","Easley Elementary School, 2019","A visit with second graders in Durham.","https://www.cbs17.com/weather/school-visits/wes-hohenstein-visits-easley-elementary-school-2nd-graders/"],["Blog","[Wes's first post goes here]","A seasonal outlook or a story from behind the forecast would be a strong opener.",""]];
+/* RENDER */
+$('#kitgrid').innerHTML=KIT.map(k=>`<label><input type="checkbox"><span>${k}</span></label>`).join('');
+$('#kitgrid').onchange=()=>$('#kitcount').textContent=`${$$('#kitgrid input:checked').length} of ${KIT.length} packed`;$('#kitgrid').onchange();
+$('#vids').innerHTML=VIDS.map(v=>`<div class="vid"><div class="screen"><div><svg viewBox="0 0 64 64" style="display:block;margin:0 auto 8px"><use href="#play"/></svg><span>Video link needed</span></div></div><h3>${v[0]}</h3><p style="margin:0">${v[1]}</p></div>`).join('');
+let fi=0;const fact=()=>{$('#fq').textContent=FACTS[fi][0];$('#fa').innerHTML='';$('#reveal').hidden=false};fact();
+$('#reveal').onclick=()=>{$('#fa').innerHTML=FACTS[fi][1]+'<span class="end">And that\'s a fact.</span>';$('#next').focus({preventScroll:true});$('#reveal').hidden=true};
+$('#next').onclick=()=>{fi=(fi+1)%FACTS.length;fact()};
+const cats=['All',...new Set(POSTS.map(p=>p[0]))];$('.filters').innerHTML=cats.map((c,i)=>`<button type="button" aria-pressed="${!i}">${c}</button>`).join('');
+const list=c=>$('#posts').innerHTML=POSTS.filter(p=>c=='All'||p[0]==c).map(p=>`<article class="post"><small>${p[0]}</small><h3>${p[3]?`<a href="${p[3]}">${p[1]}</a>`:p[1]}</h3><p>${p[2]}</p></article>`).join('');list('All');
+$('.filters').onclick=e=>{if(e.target.tagName!='BUTTON')return;$$('.filters button').forEach(b=>b.setAttribute('aria-pressed',b==e.target));list(e.target.textContent)};
+$$('[data-car]').forEach(c=>{const t=$('.track',c),[a,b]=$$('.arrow',c),go=d=>{const step=t.firstElementChild.offsetWidth+18,m=t.scrollWidth-t.clientWidth;let x=t.scrollLeft+d*step;if(d>0&&t.scrollLeft>=m-4)x=0;if(d<0&&t.scrollLeft<=4)x=m;t.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};a.onclick=()=>go(-1);b.onclick=()=>go(1)});
+$$('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();($('.msg',f)||f.nextElementSibling).textContent=f.dataset.demo});
+$('[data-kit]').onclick=()=>$('#kitmsg').textContent='Preview only. The media kit PDF will download from here once it exists.';
+$('#nt').onclick=e=>{const on=document.body.classList.toggle('notes');e.target.textContent=(on?'Hide':'Show')+' review notes';e.target.setAttribute('aria-pressed',on)};
+const burger=$('.burger'),nav=$('#nav');burger.onclick=()=>burger.setAttribute('aria-expanded',nav.classList.toggle('open'));
+function route(first){let[p,sub]=location.hash.replace(/^#\/?/,'').split('/');if(p=='main')return;p=p||'home';if(!$(`[data-p="${p}"]`))p='home';
+$$('main>div').forEach(d=>d.classList.toggle('on',d.dataset.p==p));$$('nav a').forEach(a=>a.getAttribute('href')=='#/'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+nav.classList.remove('open');burger.setAttribute('aria-expanded',false);document.activeElement&&nav.contains(document.activeElement)&&document.activeElement.blur();
+const t=sub&&(document.getElementById('r-'+sub)||document.getElementById('svc-'+sub));if(t){if(t.tagName=='DETAILS')t.open=true;t.scrollIntoView()}else scrollTo({top:0,behavior:'instant'});}
+addEventListener('hashchange',route);route();
+</script>
+</body></html>
